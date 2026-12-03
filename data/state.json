@@ -1576,7 +1576,7 @@
      "target_price": 781.8009,
      "stop_price": 743.8494,
      "thesis": "Up 7.6% on the day at 10:32 ET and still climbing 20 minutes after first sighting. Out at +3%, \u22122%, or the closing bell \u2014 and the stop moves to breakeven once up 1.5%.",
-     "last_price": 753.51,
+     "last_price": 751.08,
      "bars_held": 0,
      "be_locked": false,
      "splits_applied": [],
@@ -2874,13 +2874,12 @@
   }
  },
  "runs": 40,
- "last_run_utc": "2026-12-03T15:48:02Z",
+ "last_run_utc": "2026-12-03T15:51:08Z",
  "intraday": {
   "date": "2026-12-03",
   "marks": {
-   "AFRM": 63.42,
-   "MELI": 1486.62,
-   "SNOW": 285.6,
+   "AFRM": 63.49,
+   "MELI": 1488.04,
    "U": 50.28
   }
  }
