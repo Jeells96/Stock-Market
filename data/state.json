@@ -1563,8 +1563,26 @@
    "contributed": 10000.0
   },
   "daytrade": {
-   "cash": 9544.546934377551,
-   "positions": [],
+   "cash": 6363.031289585035,
+   "positions": [
+    {
+     "symbol": "MU",
+     "name": "MU",
+     "shares": 4.187367175849482,
+     "entry_price": 759.7890299999999,
+     "entry_date": "2026-12-03",
+     "raw_entry_price": 759.03,
+     "entry_time": "10:32",
+     "target_price": 781.8009,
+     "stop_price": 743.8494,
+     "thesis": "Up 7.6% on the day at 10:32 ET and still climbing 20 minutes after first sighting. Out at +3%, \u22122%, or the closing bell \u2014 and the stop moves to breakeven once up 1.5%.",
+     "last_price": 759.03,
+     "bars_held": 0,
+     "be_locked": false,
+     "splits_applied": [],
+     "divs_credited": []
+    }
+   ],
    "closed": [
     {
      "symbol": "IONQ",
@@ -2633,6 +2651,10 @@
     {
      "date": "2026-08-26",
      "text": "\u26a1 10:54 ET BUY VRT @ $262.13 (+2.5% confirmed gap)"
+    },
+    {
+     "date": "2026-12-03",
+     "text": "\u26a1 10:32 ET BUY MU @ $759.03 (+7.6% confirmed gap)"
     }
    ],
    "units": 10000.0,
@@ -2852,11 +2874,12 @@
   }
  },
  "runs": 40,
- "last_run_utc": "2026-11-19T04:37:48Z",
+ "last_run_utc": "2026-12-03T15:33:09Z",
  "intraday": {
-  "date": "2026-08-26",
+  "date": "2026-12-03",
   "marks": {
-   "NET": 283.78
+   "AFRM": 63.47,
+   "MELI": 1487.54
   }
  }
 }
