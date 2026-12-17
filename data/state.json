@@ -1563,26 +1563,8 @@
    "contributed": 10000.0
   },
   "daytrade": {
-   "cash": 6363.031289585035,
-   "positions": [
-    {
-     "symbol": "MU",
-     "name": "MU",
-     "shares": 4.187367175849482,
-     "entry_price": 759.7890299999999,
-     "entry_date": "2026-12-03",
-     "raw_entry_price": 759.03,
-     "entry_time": "10:32",
-     "target_price": 781.8009,
-     "stop_price": 743.8494,
-     "thesis": "Up 7.6% on the day at 10:32 ET and still climbing 20 minutes after first sighting. Out at +3%, \u22122%, or the closing bell \u2014 and the stop moves to breakeven once up 1.5%.",
-     "last_price": 751.08,
-     "bars_held": 0,
-     "be_locked": false,
-     "splits_applied": [],
-     "divs_credited": []
-    }
-   ],
+   "cash": 9865.733238781728,
+   "positions": [],
    "closed": [
     {
      "symbol": "IONQ",
@@ -2379,6 +2361,20 @@
      "slippage_bps": 10,
      "pnl_pct": 2.52,
      "reason": "overnight safety flat"
+    },
+    {
+     "symbol": "MU",
+     "name": "MU",
+     "entry_date": "2026-12-03",
+     "entry_price": 759.789,
+     "exit_date": "2026-12-17",
+     "exit_price": 836.4927,
+     "raw_exit_price": 837.33,
+     "slippage_bps": 10,
+     "pnl_pct": 10.1,
+     "reason": "target +3%",
+     "entry_time": "10:32",
+     "exit_time": "13:10"
     }
    ],
    "cooldown": {
@@ -2393,7 +2389,7 @@
     "VRT": "2026-08-27",
     "MELI": "2026-08-11",
     "ASTS": "2026-08-21",
-    "MU": "2026-08-17",
+    "MU": "2026-12-17",
     "AMD": "2026-08-25",
     "ARM": "2026-08-25",
     "HOOD": "2026-08-13",
@@ -2874,13 +2870,9 @@
   }
  },
  "runs": 40,
- "last_run_utc": "2026-12-03T15:51:08Z",
+ "last_run_utc": "2026-12-17T18:11:05Z",
  "intraday": {
-  "date": "2026-12-03",
-  "marks": {
-   "AFRM": 63.49,
-   "MELI": 1488.04,
-   "U": 50.28
-  }
+  "date": "2026-12-17",
+  "marks": {}
  }
 }
