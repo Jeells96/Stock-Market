@@ -1,0 +1,8 @@
+{
+  "worker_name": "stock-market",
+  "kv_namespace": "stock-market",
+  "compatibility_date": "2025-11-01",
+  "vapid_public": "BDi0Jbtqml-yicpkuO_SThIf1vRM9R0RSmJs02yGDxmWDz1c8TqV8lPT9QOTJFpNsf27s61s-AKUUdMzTjROk7A",
+  "crons": [],
+  "_clock": "No cron slot: the account's 5 free crons belong to other sites. A Durable Object alarm (class Ticker) is the clock."
+}

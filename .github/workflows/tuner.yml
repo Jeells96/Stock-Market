@@ -1,27 +1,32 @@
 name: Sunday Self-Tuning
 
 # 📐 The learning loop: every Sunday the machine re-examines its own rules
-# against all accumulated live data — the day trader's ladder from its real
-# trades, the daily strategies by walk-forward validation on the price store.
-# Changes are adopted only with out-of-sample evidence and are committed
-# publicly with their before/after numbers. Quiet weeks commit nothing.
+# against every trade the live worker has made (archived in data/trades.json):
+#   • Day Trader — stop / gap / target ladders, and a 60-day bench for names
+#     that keep losing.
+#   • Fast Mover, Steady Climber — widen a stop that keeps getting knocked out,
+#     or bring in a target that winners never reach.
+# One notch per review, only with ≥ 25–30 fresh trades of evidence, only along
+# predefined ladders, and the Nest Egg is never tuned. Every change is
+# committed publicly with its before/after values and its reason; the next
+# nightly research run hands the new rules to the worker.
 
 on:
   schedule:
-    - cron: "0 12 * * 0"
+    - cron: "17 12 * * 0"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: advisor-daily
+  group: research
   cancel-in-progress: false
 
 jobs:
   tune:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -34,11 +39,13 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
-      - name: Pre-flight — engine self-test
-        run: python scripts/test_advisor.py
+      - name: Pre-flight — offline self-tests
+        run: python scripts/test_research.py
 
       - name: Tuning pass
-        run: python scripts/advisor.py --tune
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/research.py --tune
 
       - name: Commit and push adopted changes
         run: |
@@ -49,11 +56,7 @@ jobs:
             echo "No tuning changes this week."
             exit 0
           fi
-          if [ -f data/commit_msg.txt ]; then
-            git commit -F data/commit_msg.txt
-          else
-            git commit -m "📐 Sunday tuning"
-          fi
+          git commit -F data/commit_msg.txt
           for i in 1 2 3; do
             if git push; then exit 0; fi
             git pull --rebase || git rebase --abort || true

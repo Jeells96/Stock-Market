@@ -1,0 +1,130 @@
+{
+ "version": 2,
+ "engine": "cloudflare-worker",
+ "generated_at_utc": "2026-12-27T18:34:07.494Z",
+ "last_tick": null,
+ "as_of_date": "2026-12-27",
+ "inception_date": null,
+ "starting_capital": 10000,
+ "benchmark": {
+  "symbol": "SPY",
+  "equity": 10000,
+  "total_return_pct": 0
+ },
+ "strategies": {
+  "daytrade": {
+   "key": "daytrade",
+   "label": "Day Trader",
+   "icon": "\u26a1",
+   "equity": 10000,
+   "cash": 0,
+   "invested": 0,
+   "unit_scale": null,
+   "total_return_pct": 0,
+   "vs_spy_pct": 0,
+   "max_drawdown_pct": 0,
+   "closed_trades": 0,
+   "win_rate_pct": null,
+   "profit_factor": null,
+   "positions": [],
+   "recent_trades": [],
+   "rules": {
+    "target_pct": 0.03,
+    "stop_pct": 0.02,
+    "be_trigger": 0.015,
+    "min_gap": 0.02,
+    "max_gap": 0.08,
+    "entry_after": "09:35",
+    "entry_cutoff": "11:30",
+    "flat_at": "15:50",
+    "tape_filter": -0.01
+   }
+  },
+  "aggressive": {
+   "key": "aggressive",
+   "label": "Fast Mover",
+   "icon": "\ud83d\ude80",
+   "equity": 10000,
+   "cash": 0,
+   "invested": 0,
+   "unit_scale": null,
+   "total_return_pct": 0,
+   "vs_spy_pct": 0,
+   "max_drawdown_pct": 0,
+   "closed_trades": 0,
+   "win_rate_pct": null,
+   "profit_factor": null,
+   "positions": [],
+   "recent_trades": [],
+   "rules": {
+    "target_pct": 0.2,
+    "stop_pct": 0.08,
+    "be_trigger": 0.1,
+    "max_hold_days": 21
+   }
+  },
+  "growth": {
+   "key": "growth",
+   "label": "Steady Climber",
+   "icon": "\ud83d\udcc8",
+   "equity": 10000,
+   "cash": 0,
+   "invested": 0,
+   "unit_scale": null,
+   "total_return_pct": 0,
+   "vs_spy_pct": 0,
+   "max_drawdown_pct": 0,
+   "closed_trades": 0,
+   "win_rate_pct": null,
+   "profit_factor": null,
+   "positions": [],
+   "recent_trades": [],
+   "rules": {
+    "target_pct": 0.15,
+    "stop_pct": 0.1,
+    "be_trigger": null,
+    "max_hold_days": null
+   }
+  },
+  "longterm": {
+   "key": "longterm",
+   "label": "Nest Egg",
+   "icon": "\ud83c\udfdb\ufe0f",
+   "equity": 10000,
+   "cash": 10000,
+   "invested": 10000,
+   "unit_scale": 1,
+   "total_return_pct": 0,
+   "vs_spy_pct": 0,
+   "max_drawdown_pct": 0,
+   "closed_trades": 0,
+   "win_rate_pct": null,
+   "profit_factor": null,
+   "positions": [],
+   "recent_trades": [],
+   "rules": {
+    "allocation": {
+     "VOO": 0.4,
+     "QQQ": 0.2,
+     "SCHD": 0.2,
+     "VXUS": 0.1,
+     "BND": 0.1
+    },
+    "drift": 0.05
+   }
+  }
+ },
+ "equity_curves": {
+  "dates": [],
+  "daytrade": [],
+  "aggressive": [],
+  "growth": [],
+  "longterm": [],
+  "benchmark": []
+ },
+ "tuning": {},
+ "picks_generated_at": null,
+ "settings": {
+  "interval_min": 5
+ }
+}

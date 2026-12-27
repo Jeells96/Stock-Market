@@ -306,9 +306,53 @@
     .tabs.stuck .tabbtn .name{font-size:10px;font-family:inherit;letter-spacing:-0.2px}
     .tabs.stuck .tabbtn .val{font-size:10px}
   }
+  /* ---- install-only gate ---- */
+  #gate{display:none}
+  body.gated > *:not(#gate):not(script){display:none !important}
+  body.gated #gate{display:block}
+  .gatecard{max-width:460px;margin:9vh auto 40px;text-align:center;padding:30px 24px;background:var(--card);
+    border:1px solid var(--line-strong);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .gatecard img{width:84px;height:84px;border-radius:20px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .gatecard h1{font-size:30px;margin:16px 0 8px}
+  .gatecard .lead{color:var(--cream);font-size:14px;line-height:1.6;margin-bottom:20px}
+  .gsteps{text-align:left;list-style:none;margin:0 0 16px;padding:0;counter-reset:g}
+  .gsteps li{counter-increment:g;position:relative;padding:10px 0 10px 42px;border-top:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--ivory)}
+  .gsteps li:first-child{border-top:none}
+  .gsteps li::before{content:counter(g);position:absolute;left:0;top:9px;width:28px;height:28px;border-radius:50%;
+    background:var(--gold);color:#08111f;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .gatecard svg{width:18px;height:18px;vertical-align:-3px;margin:0 2px;display:inline-block}
+  .gnote{font-size:12px;color:var(--gold-dim);line-height:1.5}
+  .bigbtn{font-family:inherit;cursor:pointer;font-size:16px;font-weight:700;padding:14px 22px;border-radius:10px;border:none;
+    background:var(--gold);color:#08111f;width:100%;margin:6px 0 14px}
+  /* ---- header actions + sheets ---- */
+  .hdrbtns{display:flex;gap:8px;justify-content:center;margin:-12px 0 18px;position:relative;z-index:2}
+  .hbtn{font-family:inherit;cursor:pointer;font-size:12px;padding:7px 14px;border-radius:20px;background:transparent;
+    color:var(--cream);border:1px solid var(--line-strong)}
+  .hbtn.on{border-color:var(--up);color:var(--up)}
+  .sheet{position:fixed;inset:0;z-index:100;background:rgba(4,10,20,.72);display:flex;align-items:flex-end;justify-content:center}
+  .sheet[hidden]{display:none}
+  .sheetcard{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--navy);border:1px solid var(--line-strong);
+    border-radius:16px 16px 0 0;padding:22px 20px 28px;position:relative}
+  @media(min-width:700px){.sheet{align-items:center}.sheetcard{border-radius:16px}}
+  .sheetx{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--gold-dim);font-size:26px;cursor:pointer;line-height:1}
+  .sheetcard h2{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--gold-bright);margin-bottom:8px}
+  .sheetcard p{font-size:13px;line-height:1.6;color:var(--cream);margin-bottom:12px}
+  .toggle{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14px;color:var(--ivory);cursor:pointer}
+  .toggle input{width:20px;height:20px;accent-color:var(--gold)}
+  .toggle small{display:block;color:var(--gold-dim);font-size:11px}
+  .sheetrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .sheetrow .btn2{flex:1}
+  .sstatus{font-size:12px;margin-top:12px;min-height:18px;color:var(--cream)}
+  .sstatus.err{color:var(--down)} .sstatus.ok{color:var(--up)}
+  .field{display:block;margin:12px 0 4px;font-size:12px;color:var(--gold-dim)}
+  .sheetcard select,.sheetcard input[type=password]{font-family:inherit;font-size:15px;width:100%;padding:10px 12px;border-radius:8px;
+    background:rgba(8,17,31,.7);border:1px solid var(--line-strong);color:#fff}
 </style>
 </head>
 <body data-palette="#c026d3,#ea580c,#16a34a,#0284c7">
+
+<div id="gate"><div class="gatecard" id="gateCard"></div></div>
+<div class="sheet" id="sheet" hidden><div class="sheetcard"><button class="sheetx" id="sheetX" type="button" aria-label="Close">×</button><div id="sheetBody"></div></div></div>
 
 <div class="ticker-bar">
   <div class="ticker-label"><span class="dot"></span>Live</div>
@@ -317,6 +361,10 @@
 
 <h1>Jaren's Stock Market Adviser</h1>
 <p class="statusline" id="statusline">Loading…</p>
+<div class="hdrbtns">
+  <button class="hbtn" id="btnAlerts" type="button">🔔 Alerts</button>
+  <button class="hbtn" id="btnSettings" type="button">⚙️ Settings</button>
+</div>
 
 <div class="tabs" id="tabs">
   <button class="tabbtn" data-tab="daytrade"><span class="icon">⚡</span><span class="name">Day Trader</span><span class="val" id="tabval-daytrade">…</span></button>
@@ -337,6 +385,9 @@
 "use strict";
 const FINNHUB_KEY = localStorage.getItem("jstm.apiKey") || "d874rh1r01ql0hsk9qogd874rh1r01ql0hsk9qp0";
 const REPO_COMMITS = "https://github.com/jeells96/Stock-Market/commits/main";
+// the live trading engine (Cloudflare Worker) and its push-notification key
+const WORKER_URL = "https://stock-market.jarens-contests.workers.dev";
+const VAPID_PUBLIC = "BDi0Jbtqml-yicpkuO_SThIf1vRM9R0RSmJs02yGDxmWDz1c8TqV8lPT9QOTJFpNsf27s61s-AKUUdMzTjROk7A";
 
 const STRATS = {
   daytrade:{
@@ -384,16 +435,33 @@ function marketStatus(){
 }
 
 async function loadData(){
-  try{
-    const res = await fetch("data/site.json?t=" + Date.now(), {cache:"no-store"});
-    if(!res.ok) throw new Error("HTTP " + res.status);
-    DATA = await res.json();
-  }catch(e){
-    $("content").innerHTML = `<div class="card"><h2>Nothing to show yet</h2>
-      <p>The machine hasn't published its first report. It updates by itself every market day —
-      please check back after the next market close.</p></div>`;
+  // live state from the worker + tonight's research boards from this site;
+  // if the worker can't be reached, fall back to the copy archived in git
+  const [live, picks] = await Promise.allSettled([
+    fetch(WORKER_URL + "/state", {cache: "no-store"}).then(r => r.ok ? r.json() : Promise.reject(r.status)),
+    fetch("data/picks.json?t=" + Math.floor(Date.now() / 300000), {cache: "no-store"}).then(r => r.ok ? r.json() : null),
+  ]);
+  let d = live.status === "fulfilled" ? live.value : null;
+  if(!d){
+    try{
+      const r = await fetch("data/live-state.json?t=" + Date.now(), {cache: "no-store"});
+      if(r.ok){ d = await r.json(); d._archived = true; }
+    }catch(e){ /* fall through */ }
+  }
+  if(!d || !d.strategies){
+    $("content").innerHTML = `<div class="card"><h2>Can't reach the trading engine</h2>
+      <p>Check your connection and pull to refresh. The engine keeps trading on its own either way.</p></div>`;
     return false;
   }
+  const boards = picks.status === "fulfilled" && picks.value ? picks.value.boards || {} : {};
+  for(const k of ORDER){
+    const st = d.strategies[k];
+    if(!st || !boards[k]) continue;
+    const held = new Set((st.positions || []).map(p => p.symbol));
+    st.board = {...boards[k], rows: (boards[k].rows || []).map(r => ({...r, held: held.has(r.symbol),
+                                                                      buy: !!r.buy && !held.has(r.symbol)}))};
+  }
+  DATA = d;
   return true;
 }
 
@@ -401,7 +469,7 @@ async function loadData(){
 const MINE_KEY = "jsma.mine.v1";
 let MINE = {positions: [], closed: []};
 try { MINE = Object.assign(MINE, JSON.parse(localStorage.getItem(MINE_KEY) || "{}")); } catch(e){}
-function saveMine(){ localStorage.setItem(MINE_KEY, JSON.stringify(MINE)); }
+function saveMine(){ localStorage.setItem(MINE_KEY, JSON.stringify(MINE)); if(typeof syncPositionsSoon === "function") syncPositionsSoon(); }
 function mineFor(key){ return MINE.positions.filter(p => p.strategy === key); }
 function mineOwns(key, sym){ return mineFor(key).some(p => p.symbol === sym); }
 const RULE_DEFAULTS = {
@@ -486,19 +554,23 @@ function noteQuote(sym, px, chg, open){
    the machine itself buys at its next check. Never a maybe. */
 function daytradeVerdict(r){
   const q = quoteInfo[r.symbol], c = etClock();
+  const R = Object.assign({min_gap: 0.02, max_gap: 0.08, entry_after: "09:35", entry_cutoff: "11:30", tape_filter: -0.01},
+                          DATA?.strategies?.daytrade?.rules || {});
+  const hm = t => { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; };
+  const lo = R.min_gap * 100, hi = R.max_gap * 100;
   if(c.day === 0 || c.day === 6) return {buy:false, why:"the market is closed for the weekend"};
-  if(c.mins < 9*60+30)  return {buy:false, why:"the market has not opened yet — it decides after 9:30"};
+  if(c.mins < hm(R.entry_after)) return {buy:false, why:`the market has not opened yet — it starts deciding at ${R.entry_after}`};
   if(c.mins >= 16*60)   return {buy:false, why:"the market has closed — it starts fresh tomorrow morning"};
-  if(c.mins > 11*60+30) return {buy:false, why:"past 11:30 — it only opens new trades in the morning"};
+  if(c.mins >= hm(R.entry_cutoff)) return {buy:false, why:`past ${R.entry_cutoff} — it only opens new trades in the morning`};
   if(!q)                return {buy:false, why:"waiting for today's price"};
   const spy = quoteInfo["SPY"];
-  if(spy && spy.chg <= -1) return {buy:false, why:"the whole market is down more than 1% — it sits out"};
+  if(spy && spy.chg <= R.tape_filter * 100) return {buy:false, why:`the whole market is down more than ${Math.abs(R.tape_filter * 100)}% — it sits out`};
   if((r.news || {}).verdict === "negative")
     return {buy:false, why:"bad news this week — it stays away until that clears"};
   const g = q.chg || 0;
   if(g < 0)  return {buy:false, why:`down ${Math.abs(g).toFixed(1)}% today — it only buys risers`};
-  if(g < 2)  return {buy:false, why:`only up ${g.toFixed(1)}% — it needs 2%`};
-  if(g > 8)  return {buy:false, why:`up ${g.toFixed(1)}% — too far to chase`};
+  if(g < lo - 1e-9) return {buy:false, why:`only up ${g.toFixed(1)}% — it needs ${lo}%`};
+  if(g > hi + 1e-9) return {buy:false, why:`up ${g.toFixed(1)}% — too far to chase`};
   if(q.o && q.px <= q.o) return {buy:false, why:"it has slipped back below where it opened"};
   return {buy:true, why:`up ${g.toFixed(1)}% and holding above where it opened`};
 }
@@ -582,7 +654,8 @@ async function quotePump(){
         }
       }catch(e){ /* keep last */ }
     }
-    await new Promise(res => setTimeout(res, 1100));
+    // ~27 quotes/min: leaves the shared free Finnhub key (60/min) room for the trading engine
+    await new Promise(res => setTimeout(res, 2200));
   }
 }
 
@@ -590,6 +663,7 @@ function livePrice(p){ return liveQuotes[p.symbol] || p.current_price; }
 function liveEquity(key){
   const s = DATA.strategies[key];
   if(!s) return 0;
+  if(s.unit_scale == null) return s.equity != null ? s.equity : (DATA.starting_capital || START_CAP_FALLBACK);
   const raw = (s.cash||0) + (s.positions||[]).reduce((sum,p)=>sum+(p.shares||0)*livePrice(p),0);
   // same contribution-neutral scale the published curve uses: the pot takes in
   // new money to buy every recommendation, and that must never move the %
@@ -622,7 +696,7 @@ function renderTabs(){
     if(el && DATA?.strategies[key]){
       const eq = liveEquity(key);
       const pct = startCap ? (eq/startCap-1)*100 : 0;
-      const flat = Math.abs(pct) < 0.005;
+      const flat = Math.abs(pct) < 0.05;   // what rounds to 0.0% shows as flat, never "−0.0% ▼"
       el.textContent = flat ? "0.0%" : `${pct>0?"+":""}${pct.toFixed(1)}%${pct>0?" ▲":" ▼"}`;
       el.style.color = flat ? "" : (pct>0 ? "var(--up)" : "var(--down)");
     }
@@ -632,7 +706,7 @@ function renderTabs(){
     $("combined").innerHTML = `All four together: ${pctWords(pctAll)}`;
   }
   // stale-feed warning: the machine reports every market day; silence means trouble
-  const days = DATA ? Math.floor((Date.now() - new Date(DATA.as_of_date + "T21:00:00Z").getTime()) / 86400000) : 0;
+  const days = DATA && DATA.inception_date ? Math.floor((Date.now() - new Date(DATA.as_of_date + "T21:00:00Z").getTime()) / 86400000) : 0;
   $("staleWarn").innerHTML = days > 4
     ? `<div class="stale"><b>Heads up:</b> the machine hasn't reported since ${fmtDate(DATA.as_of_date)} —
        that's longer than normal. The numbers below are from its last report.</div>`
@@ -648,14 +722,14 @@ function todayCalls(key){
     if(!px) return;
     if(p.stop_price && px <= p.stop_price)
       items.push({kind:"alarm", html:`<b>Sell ${esc(p.symbol)} now.</b> The price is ${price(px)} — it has fallen to the
-        protection point (${price(p.stop_price)}). If you own it, sell it. The official record will note the sale at today's closing price.`});
+        protection point (${price(p.stop_price)}). If you own it, sell it — the machine sells at its next check.`});
     else if(p.target_price && px >= p.target_price)
       items.push({kind:"alarm-good", html:`<b>Sell ${esc(p.symbol)} now and take the profit.</b> The price is ${price(px)} —
         it has reached the goal (${price(p.target_price)}).`});
   });
   (s.positions||[]).forEach(p=>{
     if(p.is_new) items.push({kind:"buy", html:`<b>Buy ${esc(p.name && p.name!==p.symbol ? p.name : p.symbol)} (${esc(p.symbol)})</b>
-      near <b>${price(p.entry_price)}</b> a share. The machine bought it ${key==="daytrade"&&p.entry_time ? "today at "+esc(p.entry_time)+" New York time" : "at the "+fmtDate(p.entry_date)+" closing price"}.
+      near <b>${price(p.entry_price)}</b> a share. The machine bought it ${p.entry_time ? (p.is_new ? "today" : "on " + fmtDate(p.entry_date)) + " at " + esc(p.entry_time) + " New York time" : "on " + fmtDate(p.entry_date)}.
       This page will tell you plainly when to sell it.`});
   });
   (s.recent_trades||[]).forEach(t=>{
@@ -669,7 +743,8 @@ function todayCalls(key){
 function render(){
   if(!DATA) return;
   const key = currentTab, s = DATA.strategies[key], meta = STRATS[key];
-  $("statusline").textContent = marketStatus() + "  ·  Last report: " + fmtDate(DATA.as_of_date);
+  $("statusline").textContent = marketStatus() + (DATA._archived ? "  ·  Engine unreachable — showing the archived copy" :
+    (DATA.inception_date ? "  ·  Trading live since " + fmtDate(DATA.inception_date) : "  ·  Trading starts at the next market open"));
   if(!s){ $("content").innerHTML = `<div class="card"><p>This strategy starts with the next market day.</p></div>`; return; }
   const startCap = DATA.starting_capital || START_CAP_FALLBACK;
   const eq = liveEquity(key);
@@ -799,7 +874,7 @@ function render(){
                 heldPnl != null ? ` — <b class="${heldPnl>=0?"up":"down"}">${heldPnl>=0?"+":""}${heldPnl.toFixed(1)}%</b> since` : ""}.`
             : dtv
               ? `${esc(dtv.why[0].toUpperCase() + dtv.why.slice(1))} — the machine buys it at its next check, within 20 minutes.`
-              : "The machine buys this at the next close — the result will be scored publicly."}</span>
+              : "The machine buys this at its next market check — the result will be scored publicly."}</span>
           <button class="ibought" data-act="buyform" data-sym="${esc(r.symbol)}"><span class="lbl-long">You bought it? Track it here</span><span class="lbl-short">I bought it</span></button>`;
       } else {
         side = `<span class="chip cno">Not now</span>
@@ -915,7 +990,7 @@ function render(){
   </div>`;
 
   // --- 2b. by the numbers: institutional metrics, honestly nulled ---
-  const pro = s.pro || {};
+  const pro = s.pro || computePro(key);
   const proCell = (label, v, suffix, tip) =>
     `<div class="procell" title="${tip}"><span class="k">${label}</span><span class="v">${v == null ? "&mdash;" : v + suffix}</span></div>`;
   // the institutional stats are reference material — folded away by default on
@@ -945,13 +1020,13 @@ function render(){
       if(Math.abs(t) < 2) return `Statistical verdict: after ${n} trading days there is <b>weak evidence</b> of ${t > 0 ? "skill" : "underperformance"} (t = ${t}) \u2014 not yet conclusive.`;
       return `Statistical verdict: after ${n} trading days the edge over the market is <b>statistically meaningful</b> (t = ${t}).`;
     })()}</p>
-    <p class="smallnote">Results are NET of modeled slippage: 0.05% per fill (0.10% for day trades).
+    <p class="smallnote">Traded live by the engine at real quoted prices, checked every few minutes. Results are NET of modeled slippage: 0.05% per fill (0.10% for day trades).
     Commissions are $0, matching modern retail brokers; the S&amp;P 500 benchmark is frictionless by convention.
     Pretend money. A dash means not enough history yet &mdash; these numbers have to be earned.
     Hover any figure for plain English.</p>
     <p class="smallnote">${(() => {
       const tu = DATA.tuning || {};
-      let line = "\ud83d\udcd0 Self-tuning: every Sunday the machine re-examines its rules against all accumulated results and adapts them along fixed ladders \u2014 only with out-of-sample evidence, and every change is published.";
+      let line = "\ud83d\udcd0 Self-tuning: every Sunday the machine re-examines its rules against every live trade it has made and adapts them one notch along fixed ladders \u2014 only with enough evidence, and every change is published.";
       if(tu.last_change) line += ` Last change (${fmtDate(tu.last_change.date)}): ${esc(tu.last_change.reason)}.`;
       else line += " No changes adopted yet \u2014 the loop gains power as history accumulates.";
       if(key === "daytrade" && (tu.benched||[]).length) line += ` Currently benched for repeated losses: ${tu.benched.join(", ")}.`;
@@ -968,7 +1043,7 @@ function render(){
     const open = openHolds.has(hid);
     let plan;
     if(key==="daytrade") plan = `It sells by itself at ${price(p.target_price)} (taking the profit), at ${price(p.stop_price)} (protecting the money), or at today's closing bell — whichever comes first.`;
-    else if(p.target_price) plan = `The machine will say <b>sell</b> when the price ends a day above ${price(p.target_price)} (taking the profit) or below ${price(p.stop_price)} (protecting the money).`;
+    else if(p.target_price) plan = `The machine sells it the moment it trades above ${price(p.target_price)} (taking the profit) or below ${price(p.stop_price)} (protecting the money)${p.be_locked ? " — the stop is already at breakeven" : ""}.`;
     else plan = `It is simply kept, and looks after itself.`;
     const prose = `Holds <b>${nm}</b> — bought ${key==="daytrade"&&p.entry_time ? "today at "+esc(p.entry_time) : "on "+fmtDate(p.entry_date)}
       at ${price(p.entry_price)}, now ${price(px)}, ${pctWords(pnl)}. ${plan}`;
@@ -1218,6 +1293,231 @@ function updateTickerItem(sym, px, chg){
   });
 }
 
+/* ---------- stats computed in the browser from the live equity curve ---------- */
+function computePro(key){
+  const c = DATA.equity_curves || {}, s = DATA.strategies[key] || {};
+  const a = c[key] || [], b = c.benchmark || [];
+  const rs = [], bs = [];
+  for(let i = 1; i < a.length; i++){
+    if(a[i] != null && a[i-1] != null && b[i] != null && b[i-1] != null){ rs.push(a[i]/a[i-1] - 1); bs.push(b[i]/b[i-1] - 1); }
+  }
+  const r2 = v => v == null || !isFinite(v) ? null : Math.round(v * 100) / 100;
+  const n = rs.length, out = {sample_days: n, profit_factor: (s.closed_trades || 0) >= 5 ? s.profit_factor : null};
+  if(n < 2) return out;
+  const mean = x => x.reduce((p, v) => p + v, 0) / x.length;
+  const sd = x => { const m = mean(x); return Math.sqrt(x.reduce((p, v) => p + (v - m) ** 2, 0) / (x.length - 1)); };
+  out.best_day_pct = r2(Math.max(...rs) * 100); out.worst_day_pct = r2(Math.min(...rs) * 100);
+  let peak = -Infinity, cur = 0, worst = 0;
+  for(const v of a){ if(v == null) continue; if(v >= peak){ peak = v; cur = 0; } else { cur++; worst = Math.max(worst, cur); } }
+  out.underwater_days = worst;
+  if(n >= 20){
+    const m = mean(rs), v = sd(rs);
+    out.ann_vol_pct = r2(v * Math.sqrt(252) * 100);
+    out.sharpe = v > 0 ? r2(m / v * Math.sqrt(252)) : null;
+    const down = rs.filter(x => x < 0);
+    const dd = down.length > 1 ? Math.sqrt(down.reduce((p, x) => p + x * x, 0) / down.length) : null;
+    out.sortino = dd ? r2(m / dd * Math.sqrt(252)) : null;
+    const first = a.find(x => x != null), last = [...a].reverse().find(x => x != null);
+    const annRet = Math.pow(last / first, 252 / n) - 1;
+    out.ann_return_pct = r2(annRet * 100);
+    const mdd = Math.abs(s.max_drawdown_pct || 0);
+    out.calmar = mdd > 0 ? r2(annRet * 100 / mdd) : null;
+    const mb = mean(bs), vb = sd(bs);
+    const cov = rs.reduce((p, x, i) => p + (x - m) * (bs[i] - mb), 0) / (n - 1);
+    const beta = vb > 0 ? cov / (vb * vb) : null;
+    out.beta = r2(beta);
+    if(beta != null) out.alpha_ann_pct = r2((m - beta * mb) * 252 * 100);
+    const ex = rs.map((x, i) => x - bs[i]), se = sd(ex) / Math.sqrt(n);
+    out.t_stat = se > 0 ? r2(mean(ex) / se) : null;
+  }
+  return out;
+}
+
+/* ---------- install-only: the adviser runs as a home-screen app ---------- */
+function isStandalone(){
+  return ["standalone", "fullscreen", "minimal-ui"].some(m => window.matchMedia(`(display-mode: ${m})`).matches)
+    || window.navigator.standalone === true;
+}
+let deferredInstall = null, justInstalled = false;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; if(!isStandalone()) renderGate(); });
+window.addEventListener("appinstalled", () => { justInstalled = true; deferredInstall = null; if(!isStandalone()) renderGate(); });
+const SHARE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
+function renderGate(){
+  const ua = navigator.userAgent;
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  const macSafari = !ios && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
+  const firefox = /Firefox|FxiOS/.test(ua) && !ios;
+  let body;
+  if(justInstalled){
+    body = `<p class="lead"><b>Installed!</b> Open <b>Adviser</b> from your home screen or app list — this browser tab can be closed.</p>`;
+  } else if(deferredInstall){
+    body = `<button class="bigbtn" id="installBtn" type="button">Install the app</button>
+      <p class="gnote">It installs in one tap, takes no space to speak of, and opens straight to your strategies.</p>`;
+  } else if(ios){
+    body = `<ol class="gsteps">
+        <li>Tap the <b>Share</b> button ${SHARE_SVG} at the bottom of Safari (top-right on iPad).</li>
+        <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+        <li>Tap <b>Add</b>, then open <b>Adviser</b> from your home screen.</li>
+      </ol>
+      <p class="gnote">Using Chrome on iPhone? Tap the share icon ${SHARE_SVG} in the address bar, then <b>Add to Home Screen</b>.
+      Alerts need iOS 16.4 or newer.</p>`;
+  } else if(android){
+    body = `<ol class="gsteps"><li>Tap the <b>⋮</b> menu at the top-right of Chrome.</li>
+        <li>Tap <b>Install app</b> (or <b>Add to Home screen</b>).</li>
+        <li>Open <b>Adviser</b> from your home screen.</li></ol>`;
+  } else if(macSafari){
+    body = `<ol class="gsteps"><li>In Safari's menu bar choose <b>File → Add to Dock</b>.</li>
+        <li>Open <b>Adviser</b> from your Dock.</li></ol>`;
+  } else if(firefox){
+    body = `<p class="lead">Firefox can't install web apps. Open this page in <b>Chrome</b>, <b>Edge</b> or <b>Safari</b> to install it.</p>`;
+  } else {
+    body = `<ol class="gsteps"><li>Click the <b>install</b> icon at the right end of the address bar
+        (or <b>⋮ → Cast, save and share → Install page as app</b>).</li><li>Open <b>Adviser</b> from your apps.</li></ol>`;
+  }
+  $("gateCard").innerHTML = `<img src="apple-touch-icon.png" alt="">
+    <h1>Jaren's Stock Market Adviser</h1>
+    <p class="lead">This adviser runs as an app on your home screen — that's how it can tap you on the shoulder the
+    moment it's time to buy or sell.</p>${body}`;
+  const btn = $("installBtn");
+  if(btn) btn.onclick = async () => {
+    const ev = deferredInstall; deferredInstall = null;
+    ev.prompt();
+    const choice = await ev.userChoice.catch(() => null);
+    if(choice && choice.outcome === "accepted") justInstalled = true;
+    renderGate();
+  };
+}
+
+/* ---------- alerts: push notifications through the worker ---------- */
+const ALERT_KEY = "jsma.alerts.v1";
+function alertState(){ try { return JSON.parse(localStorage.getItem(ALERT_KEY) || "{}"); } catch(e){ return {}; } }
+function setAlertState(v){ try { localStorage.setItem(ALERT_KEY, JSON.stringify(v)); } catch(e){} }
+const DEFAULT_ALERT_PREFS = {mine: true, daytrade: true, daily: true};
+function minePayload(){
+  return MINE.positions.map(p => ({id: p.id, strategy: p.strategy, symbol: p.symbol, entry_price: p.entry_price,
+                                   target_price: p.target_price, stop_price: p.stop_price, deadline: p.deadline}));
+}
+const mineHash = () => JSON.stringify(minePayload());
+function b64ToBytes(s){
+  s = s.replace(/-/g, "+").replace(/_/g, "/"); while(s.length % 4) s += "=";
+  return Uint8Array.from(atob(s), c => c.charCodeAt(0));
+}
+async function workerPost(path, body){
+  const r = await fetch(WORKER_URL + path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  let j = {}; try { j = await r.json(); } catch(e){}
+  if(!r.ok) throw new Error(j.error || ("the alert service answered " + r.status));
+  return j;
+}
+async function enableAlerts(prefs){
+  if(!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window))
+    throw new Error("This device can't receive app notifications. On iPhone they need iOS 16.4 or newer, opened from the home-screen app.");
+  const perm = await Notification.requestPermission();
+  if(perm !== "granted") throw new Error(perm === "denied"
+    ? "Notifications are blocked for Adviser. Turn them on in your phone's Settings → Notifications → Adviser, then try again."
+    : "Notifications weren't allowed.");
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC)});
+  await workerPost("/subscribe", {subscription: sub.toJSON(), prefs, positions: minePayload()});
+  setAlertState({on: true, prefs, endpoint: sub.endpoint, synced: mineHash()});
+}
+async function disableAlerts(){
+  const st = alertState();
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if(sub){ workerPost("/unsubscribe", {endpoint: sub.endpoint}).catch(() => {}); await sub.unsubscribe(); }
+  } catch(e){ /* already gone */ }
+  setAlertState({on: false, prefs: st.prefs});
+}
+let syncTimer = null;
+function syncPositionsSoon(){ clearTimeout(syncTimer); syncTimer = setTimeout(syncPositions, 1500); }
+async function syncPositions(){
+  const st = alertState();
+  if(!st.on || !st.endpoint) return;
+  const h = mineHash();
+  if(h === st.synced) return;                      // only on a real change — saves the shared write budget
+  try { await workerPost("/positions", {endpoint: st.endpoint, positions: minePayload()}); setAlertState({...st, synced: h}); }
+  catch(e){ /* retried on the next change or app open */ }
+}
+function paintHeaderButtons(){
+  const b = $("btnAlerts"); if(b){ const on = alertState().on; b.textContent = on ? "🔔 Alerts on" : "🔔 Alerts"; b.classList.toggle("on", !!on); }
+}
+
+/* ---------- sheets: Alerts and Settings ---------- */
+function openSheet(html, wire){
+  $("sheetBody").innerHTML = html; $("sheet").hidden = false; if(wire) wire();
+}
+function closeSheet(){ $("sheet").hidden = true; }
+function sheetStatus(msg, kind){ const el = $("sheetStatus"); if(el){ el.textContent = msg; el.className = "sstatus" + (kind ? " " + kind : ""); } }
+function openAlerts(){
+  const st = alertState(), prefs = Object.assign({}, DEFAULT_ALERT_PREFS, st.prefs || {});
+  const blocked = ("Notification" in window) && Notification.permission === "denied";
+  const tog = (id, label, sub, on) => `<label class="toggle"><input type="checkbox" id="${id}" ${on ? "checked" : ""}>
+    <span>${label}<small>${sub}</small></span></label>`;
+  openSheet(`<h2>🔔 Alerts</h2>
+    <p>Get a notification the moment the adviser buys or sells — and when a stock you're tracking hits its time to sell.</p>
+    ${tog("prefMine", "Sell alerts for stocks I track", "Checked every few minutes while the market is open", prefs.mine)}
+    ${tog("prefDay", "Day Trader buys &amp; sells", "Morning buys, and every sale before the bell", prefs.daytrade)}
+    ${tog("prefDaily", "Fast Mover, Steady Climber &amp; Nest Egg", "Busy mornings arrive as one summary per strategy", prefs.daily)}
+    <div class="sheetrow">
+      <button class="btn2 save" id="alertsOn" type="button">${st.on ? "Save choices" : "Turn on alerts"}</button>
+      ${st.on ? `<button class="btn2 cancel" id="alertsTest" type="button">Send a test</button>
+                 <button class="btn2 sold" id="alertsOff" type="button">Turn off</button>` : ""}
+    </div>
+    <div class="sstatus ${blocked ? "err" : ""}" id="sheetStatus">${blocked ? "Notifications are blocked — turn them on in Settings → Notifications → Adviser." : (st.on ? "Alerts are on for this device." : "")}</div>`,
+  () => {
+    const read = () => ({mine: $("prefMine").checked, daytrade: $("prefDay").checked, daily: $("prefDaily").checked});
+    $("alertsOn").onclick = async () => {
+      sheetStatus("Working…");
+      try {
+        const cur = alertState();
+        if(cur.on && cur.endpoint){ await workerPost("/positions", {endpoint: cur.endpoint, prefs: read(), positions: minePayload()});
+                                    setAlertState({...cur, prefs: read(), synced: mineHash()}); }
+        else await enableAlerts(read());
+        paintHeaderButtons();
+        if(!$("sheet").hidden) openAlerts();       // refresh in place — never reopen a sheet the user closed
+        sheetStatus("Alerts are on for this device.", "ok");
+      } catch(e){ sheetStatus(e.message, "err"); }
+    };
+    if($("alertsTest")) $("alertsTest").onclick = async () => {
+      sheetStatus("Sending…");
+      try { const r = await workerPost("/test", {endpoint: alertState().endpoint});
+            sheetStatus(r.ok ? "Sent — it should arrive in a few seconds." : "The push service refused it (" + (r.push_status || "?") + "). Try turning alerts off and on.", r.ok ? "ok" : "err"); }
+      catch(e){ sheetStatus(e.message, "err"); }
+    };
+    if($("alertsOff")) $("alertsOff").onclick = async () => { await disableAlerts(); paintHeaderButtons(); openAlerts(); };
+  });
+}
+async function openSettings(){
+  let cur = DATA?.settings?.interval_min || 5;
+  try { const r = await fetch(WORKER_URL + "/settings", {cache: "no-store"}); if(r.ok) cur = (await r.json()).interval_min; } catch(e){}
+  const opts = [[5, "most responsive"], [10, ""], [15, ""], [30, ""], [60, "lightest"]];
+  openSheet(`<h2>⚙️ Settings</h2>
+    <p><b>How often the trading engine checks the market.</b> Faster reacts sooner — tighter exits and more accurate
+    stats. Slower uses less of your free Cloudflare and Finnhub allowances.</p>
+    <label class="field" for="setInterval">Check every</label>
+    <select id="setInterval">${opts.map(([m, t]) => `<option value="${m}" ${m === cur ? "selected" : ""}>${m} min · ~${Math.round(390 / m)} checks/day${t ? " · " + t : ""}</option>`).join("")}</select>
+    <p style="margin-top:10px" class="gnote">Whatever you pick, it still sells every day trade before the closing bell and
+    records the daily scorecard after the close. Nights and weekends it sleeps either way.</p>
+    <label class="field" for="setPin">PIN</label>
+    <input type="password" id="setPin" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">
+    <div class="sheetrow"><button class="btn2 save" id="setSave" type="button">Save</button></div>
+    <div class="sstatus" id="sheetStatus">Currently every ${cur} minutes.</div>`,
+  () => {
+    $("setSave").onclick = async () => {
+      const pin = $("setPin").value.trim();
+      if(!pin){ sheetStatus("Enter the PIN to change this setting.", "err"); return; }
+      sheetStatus("Saving…");
+      try { const r = await workerPost("/settings", {pin, interval_min: Number($("setInterval").value)});
+            $("setPin").value = ""; sheetStatus(`Saved — the engine now checks every ${r.interval_min} minutes.`, "ok");
+            if(DATA && DATA.settings) DATA.settings.interval_min = r.interval_min; }
+      catch(e){ $("setPin").value = ""; sheetStatus(e.message, "err"); }
+    };
+  });
+}
+
 /* ---------- boot ---------- */
 document.querySelectorAll(".tabbtn").forEach(btn=>{
   btn.addEventListener("click", ()=>{
@@ -1247,7 +1547,21 @@ document.addEventListener("visibilitychange", async ()=>{
   }
 });
 
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+$("btnAlerts").onclick = openAlerts;
+$("btnSettings").onclick = openSettings;
+$("sheetX").onclick = closeSheet;
+$("sheet").addEventListener("click", e => { if(e.target === $("sheet")) closeSheet(); });
+
 (async ()=>{
+  if(!isStandalone()){
+    // install-only: in a browser tab, show how to put the adviser on the home screen
+    document.body.classList.add("gated");
+    renderGate();
+    return;
+  }
+  paintHeaderButtons();
+  syncPositions();
   if(await loadData()){
     renderTabs(); render();
     buildTicker();

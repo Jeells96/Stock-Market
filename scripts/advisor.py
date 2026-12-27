@@ -1267,6 +1267,11 @@ def position_value(pos, bars, d):
     return pos["shares"] * px, px
 
 
+# the website's names for the four strategies (research + archive use them)
+SITE_NAMES = {"daytrade": "Day Trader", "aggressive": "Fast Mover",
+              "growth": "Steady Climber", "longterm": "Nest Egg"}
+
+
 def close_position(strat, pos, exit_date, exit_price, reason, slippage_bps=None):
     """Book an exit NET of modeled slippage: the observed price is haircut by
     slippage_bps (defaults to SLIPPAGE_BPS_DAILY). Commissions are zero — the

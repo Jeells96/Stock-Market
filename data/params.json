@@ -1,32 +1,6 @@
 {
  "overrides": {},
- "blacklist": {
-  "VRT": "2026-12-31",
-  "SMCI": "2027-02-25",
-  "ASTS": "2027-02-25"
- },
- "history": [
-  {
-   "date": "2026-08-23",
-   "strategy": "daytrade",
-   "changes": {
-    "blacklist": [
-     "ASTS",
-     "SMCI"
-    ]
-   },
-   "reason": "benched ASTS, SMCI for 60 days after repeated losses"
-  },
-  {
-   "date": "2026-08-30",
-   "strategy": "daytrade",
-   "changes": {
-    "blacklist": [
-     "VRT"
-    ]
-   },
-   "reason": "benched VRT for 60 days after repeated losses"
-  }
- ],
+ "blacklist": {},
+ "history": [],
  "reviewed_trades": {}
 }
