@@ -428,10 +428,11 @@ function etClock(){
 function marketStatus(){
   const et = new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"}));
   const day = et.getDay(), mins = et.getHours()*60 + et.getMinutes();
-  if(day===0||day===6) return "The market is closed for the weekend — next decisions Monday at 4 o'clock New York time.";
+  const every = DATA?.settings?.interval_min || 5;
+  if(day===0||day===6) return "The market is closed for the weekend — trading resumes Monday at 9:30 New York time.";
   if(mins < 9*60+30)   return "The market opens at 9:30 New York time this morning.";
-  if(mins < 16*60)     return "The market is open right now — prices on this page refresh every minute.";
-  return "The market has closed for today — the next decisions come at tomorrow's close.";
+  if(mins < 16*60)     return `The market is open — the engine checks it every ${every} minutes.`;
+  return "The market has closed — trading resumes at 9:30 tomorrow New York time.";
 }
 
 async function loadData(){
