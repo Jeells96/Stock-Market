@@ -1,7 +1,7 @@
 {
  "version": 2,
  "engine": "cloudflare-worker",
- "generated_at_utc": "2026-12-27T18:34:07.494Z",
+ "generated_at_utc": "2026-12-27T18:36:02.257Z",
  "last_tick": null,
  "as_of_date": "2026-12-27",
  "inception_date": null,
@@ -122,8 +122,25 @@
   "longterm": [],
   "benchmark": []
  },
- "tuning": {},
- "picks_generated_at": null,
+ "tuning": {
+  "reviews": 2,
+  "last_change": {
+   "date": "2026-08-30",
+   "strategy": "daytrade",
+   "changes": {
+    "blacklist": [
+     "VRT"
+    ]
+   },
+   "reason": "benched VRT for 60 days after repeated losses"
+  },
+  "benched": [
+   "ASTS",
+   "SMCI",
+   "VRT"
+  ]
+ },
+ "picks_generated_at": "2026-12-27T18:34:06Z",
  "settings": {
   "interval_min": 5
  }
