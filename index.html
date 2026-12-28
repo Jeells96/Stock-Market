@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover" />
 <title>Stock Market Adviser</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,15 +51,19 @@
   .down{color:var(--down);font-weight:bold}
 
   /* ---- live ticker ---- */
-  .ticker-bar{position:sticky;top:0;z-index:50;margin:0 -16px;background:linear-gradient(180deg,#06101e,#0a1628);border-bottom:1px solid var(--line-strong);overflow:hidden;height:42px;display:flex;align-items:center;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
+  :root{--safe-top:env(safe-area-inset-top,0px)}
+  .ticker-bar{position:sticky;top:0;z-index:50;margin:0 -16px;background:#08111f;border-bottom:1px solid var(--line-strong);overflow:hidden;
+    height:calc(42px + var(--safe-top));padding-top:var(--safe-top);box-sizing:border-box;
+    contain:paint;isolation:isolate;-webkit-backface-visibility:hidden;backface-visibility:hidden;transform:translateZ(0);display:flex;align-items:center;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
   /* opaque + above the track, so scrolling items disappear cleanly behind it
      instead of showing a stray price/percentage under the badge */
   .ticker-label{flex-shrink:0;padding:0 14px;height:100%;display:flex;align-items:center;background:linear-gradient(90deg,var(--gold-dim),#2a2416);border-right:1px solid var(--line);font-family:'Cormorant Garamond',serif;font-weight:700;font-size:14px;color:#08111f;letter-spacing:.18em;text-transform:uppercase;position:relative;z-index:2}
   .ticker-label .dot{width:6px;height:6px;border-radius:50%;background:#dc2626;margin-right:8px;box-shadow:0 0 8px #dc2626;animation:pulse 1.6s infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-  .ticker-track{display:flex;animation:scroll 90s linear infinite;flex-shrink:0;will-change:transform}
+  .ticker-track{display:flex;animation:scroll 90s linear infinite;flex-shrink:0;will-change:transform;
+    -webkit-backface-visibility:hidden;backface-visibility:hidden;-webkit-font-smoothing:antialiased;transform:translate3d(0,0,0)}
   .ticker-track:hover{animation-play-state:paused}
-  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @keyframes scroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
   .ticker-item{display:inline-flex;align-items:center;gap:7px;padding:0 13px;font-size:12px;white-space:nowrap;border-right:1px solid rgba(201,169,97,0.08)}
   .ticker-sym{color:var(--gold-bright);font-weight:600}
   /* fixed-width numeric cells: the loop slides the track by -50% of its OWN
@@ -332,8 +336,9 @@
   .evfoot{position:sticky;bottom:0;z-index:45;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -16px;
     padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--gold);background:#08111f;font-size:12px;color:var(--cream)}
   .evfoot[hidden]{display:none}
-  .hdrbtns{position:sticky;top:42px;z-index:46;margin:-12px -16px 14px !important;padding:8px 16px;
-    background:linear-gradient(180deg,#0a1628,#0a1628ee);border-bottom:1px solid var(--line)}
+  .hdrbtns{position:sticky;top:calc(42px + var(--safe-top));z-index:46;margin:-12px -16px 14px !important;padding:8px 16px;
+    background:#0a1628;border-bottom:1px solid var(--line);box-shadow:0 6px 14px rgba(0,0,0,.45);
+    -webkit-backface-visibility:hidden;backface-visibility:hidden;transform:translateZ(0)}
   .hdrbtns{flex-wrap:nowrap !important}
   .hdrbtns .hbtn{flex:none}
   .hbtn.mineb{flex:1 1 auto !important;max-width:240px;border-color:var(--gold);color:var(--gold);font-weight:700}
@@ -438,7 +443,8 @@
   .hbtn.on{border-color:var(--up);color:var(--up)}
   .sheet{position:fixed;inset:0;z-index:100;background:rgba(4,10,20,.72);display:flex;align-items:flex-end;justify-content:center}
   .sheet[hidden]{display:none}
-  .sheetcard{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:var(--navy);border:1px solid var(--line-strong);
+  .sheetcard{width:100%;max-width:520px;max-height:calc(100vh - var(--safe-top) - 24px);max-height:calc(100dvh - var(--safe-top) - 24px);
+    padding-bottom:calc(22px + env(safe-area-inset-bottom,0px)) !important;overflow:auto;background:var(--navy);border:1px solid var(--line-strong);
     border-radius:16px 16px 0 0;padding:22px 20px 28px;position:relative}
   @media(min-width:700px){.sheet{align-items:center}.sheetcard{border-radius:16px}}
   .sheetx{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--gold-dim);font-size:26px;cursor:pointer;line-height:1}
