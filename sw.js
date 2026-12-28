@@ -8,9 +8,12 @@
  *      machine's buys and sells, and "suggested sell" alerts for positions the
  *      user tracks. iOS revokes push for a site that receives one without
  *      showing it, so every push ALWAYS shows a notification.
- *   3. Open the app at the right tab when a notification is tapped.
+ *   3. When a notification is tapped, open the app ON that stock: the link
+ *      carries the strategy, symbol and price, and the app asks "did you buy
+ *      it?" (or "did you sell it?"). An already-open app gets the link by
+ *      message — no reload; a closed one is launched with it.
  */
-const CACHE = "adviser-shell-v1";
+const CACHE = "adviser-shell-v2";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png",
                "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -75,8 +78,8 @@ self.addEventListener("notificationclick", (event) => {
     const wins = await self.clients.matchAll({type: "window", includeUncontrolled: true});
     for (const w of wins) {
       if (w.url.startsWith(self.registration.scope)) {
-        await w.focus();
-        try { await w.navigate(target); } catch (e) { /* focus is enough */ }
+        w.postMessage({type: "open-link", url: target});   // the app opens the right prompt
+        try { await w.focus(); } catch (e) { /* some platforms refuse focus */ }
         return;
       }
     }

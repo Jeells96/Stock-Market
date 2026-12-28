@@ -411,7 +411,7 @@ export function buildPayload(state, trades, picks, settings, now = new Date()) {
         target_price: r2(p.target_price), stop_price: r2(p.stop_price), be_locked: !!p.be_locked,
         hold_until: p.hold_until, thesis: p.thesis, is_new: p.entry_date === ny.date,
       })),
-      recent_trades: closed.slice(-12).reverse(),
+      recent_trades: closed.slice(-60).reverse(),           // the app's "every call" list
       rules: rules[k],
     };
   }

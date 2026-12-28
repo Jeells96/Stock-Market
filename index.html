@@ -345,7 +345,14 @@
   .sstatus{font-size:12px;margin-top:12px;min-height:18px;color:var(--cream)}
   .sstatus.err{color:var(--down)} .sstatus.ok{color:var(--up)}
   .field{display:block;margin:12px 0 4px;font-size:12px;color:var(--gold-dim)}
-  .sheetcard select,.sheetcard input[type=password]{font-family:inherit;font-size:15px;width:100%;padding:10px 12px;border-radius:8px;
+  .callrow{display:grid;grid-template-columns:minmax(54px,auto) 1fr auto;gap:10px;align-items:baseline;padding:9px 2px;
+    border-top:1px solid var(--line);font-size:12.5px;color:var(--cream)}
+  .callrow b{color:#fff;font-family:'Cormorant Garamond',serif;font-size:16px}
+  .callrow .cpct{font-family:'JetBrains Mono',monospace;font-weight:700;text-align:right}
+  .callverdict{display:block;font-size:13px;line-height:1.55;color:var(--cream);margin-top:6px;font-family:inherit}
+  .pickrow{display:grid;grid-template-columns:auto 1fr 110px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+  .pickrow b{font-family:'Cormorant Garamond',serif;font-size:18px;color:#fff}
+  .sheetcard select,.sheetcard input[type=password],.sheetcard input[type=number]{font-family:inherit;font-size:15px;width:100%;padding:10px 12px;border-radius:8px;
     background:rgba(8,17,31,.7);border:1px solid var(--line-strong);color:#fff}
 </style>
 </head>
@@ -482,15 +489,19 @@ const RULE_DEFAULTS = {
 function ruleFor(key){
   return Object.assign({}, RULE_DEFAULTS[key] || {}, DATA?.strategies?.[key]?.rules || {});
 }
-function addMine(key, sym, px, amount){
+function nyToday(){
+  return new Date().toLocaleDateString("en-CA", {timeZone: "America/New_York"});   // YYYY-MM-DD in New York
+}
+function addMine(key, sym, px){
   const r = ruleFor(key);
-  const today = new Date().toISOString().slice(0,10);
+  const today = nyToday();
   let deadline = null;
   if(key === "daytrade") deadline = today;
+  else if(r.max_hold_days) deadline = new Date(Date.parse(today + "T12:00:00Z") + r.max_hold_days * 86400000).toISOString().slice(0,10);
   else if(r.max_hold_bars) deadline = new Date(Date.now() + Math.round(r.max_hold_bars * 1.45) * 86400000).toISOString().slice(0,10);
   MINE.positions.push({
     id: Date.now() + "-" + sym, strategy: key, symbol: sym,
-    entry_price: px, amount: amount, entry_date: today,
+    entry_price: px, entry_date: today,
     target_price: r.target_pct ? +(px * (1 + r.target_pct)).toFixed(2) : null,
     stop_price: r.stop_pct ? +(px * (1 - r.stop_pct)).toFixed(2) : null,
     deadline
@@ -501,7 +512,7 @@ function closeMine(id, px){
   const i = MINE.positions.findIndex(p => p.id === id);
   if(i < 0) return;
   const p = MINE.positions.splice(i, 1)[0];
-  MINE.closed.push({...p, exit_price: px, exit_date: new Date().toISOString().slice(0,10),
+  MINE.closed.push({...p, exit_price: px, exit_date: nyToday(),
     pnl_pct: p.entry_price ? +((px / p.entry_price - 1) * 100).toFixed(2) : 0});
   saveMine();
 }
@@ -783,7 +794,7 @@ function render(){
         <div class="bmain">
           <span class="bsym">${esc(pp.symbol)}</span>
           <span class="bpnl" data-live-mine="${esc(pp.symbol)}" data-mine-id="${esc(pp.id)}">${pnlHtml}</span>
-          <span class="bstamp">bought ${fmtDate(pp.entry_date)} at ${price(pp.entry_price)} · ${money(pp.amount)} in</span>
+          <span class="bstamp">bought ${fmtDate(pp.entry_date)} at ${price(pp.entry_price)}</span>
         </div>
         ${verdict}
         <div class="bside row2">
@@ -939,7 +950,6 @@ function render(){
         <div class="buyform" id="buyform-${esc(r.symbol)}" style="display:none">
           <label>Price you paid: <input type="number" step="0.01" id="buypx-${esc(r.symbol)}"
             value="${(liveQuotes[r.symbol] || r.price || 0).toFixed(2)}"></label>
-          <label>Amount: $<input type="number" step="50" id="buyamt-${esc(r.symbol)}" value="1000"></label>
           <button class="btn2 save" data-act="buysave" data-sym="${esc(r.symbol)}">Save &mdash; it will be watched for you</button>
           <button class="btn2 cancel" data-act="buycancel" data-sym="${esc(r.symbol)}">Cancel</button>
         </div>
@@ -1061,12 +1071,8 @@ function render(){
   const holdingsHtml = `<div class="card"><h2>What it's holding right now</h2>${holds}
     ${(s.positions||[]).length ? `<p class="smallnote">Tap any row for the full story and the exact sell plan.</p>` : ""}</div>`;
 
-  // --- 4. recent decisions ---
-  const trades = (s.recent_trades||[]).slice(0,5).map(t=>
-    `<div class="trade">${fmtDate(t.exit_date)} — sold <b>${esc(t.symbol)}</b> at ${price(t.exit_price)}
-     (bought ${fmtDate(t.entry_date)} at ${price(t.entry_price)}): ${pctWords(t.pnl_pct)} · ${esc(t.reason)}</div>`).join("");
-  const tradesHtml = trades ? `<details class="card foldcard" ${window.innerWidth > 700 ? "open" : ""}>
-    <summary><h2>Its last few decisions</h2></summary>${trades}</details>` : "";
+  // --- 4. every call it made: what following it exactly would have done ---
+  const callsHtml = callHistoryHtml(key, s);
 
   // a re-render must never eat a half-filled buy/sell form: snapshot any open
   // form and its typed values, restore them after the rebuild
@@ -1075,7 +1081,7 @@ function render(){
     if(f.id && f.style.display !== "none")
       savedForms[f.id] = Array.from(f.querySelectorAll("input")).map(inp => inp.value);
   });
-  $("content").innerHTML = alarmHtml + mineHtml + boardHtml + holdingsHtml + proofHtml + proHtml + tradesHtml;
+  $("content").innerHTML = alarmHtml + mineHtml + boardHtml + holdingsHtml + callsHtml + proofHtml + proHtml;
   Object.entries(savedForms).forEach(([id, vals]) => {
     const f = $(id);
     if(!f) return;
@@ -1118,13 +1124,13 @@ function wireBoardActions(){
     const act = btn.dataset.act, sym = btn.dataset.sym, id = btn.dataset.id;
     if(act === "showmore"){ boardExpanded = true; render(); }
     else if(act === "filter"){ boardFilter = btn.dataset.f; boardExpanded = false; render(); }
+    else if(act === "morecalls"){ callsExpanded = true; render(); }
     else if(act === "buyform"){ const f = $("buyform-" + sym); if(f) f.style.display = "flex"; }
     else if(act === "buycancel"){ const f = $("buyform-" + sym); if(f) f.style.display = "none"; }
     else if(act === "buysave"){
       const px = parseFloat($("buypx-" + sym)?.value);
-      const amt = parseFloat($("buyamt-" + sym)?.value) || 1000;
       if(!px || px <= 0) return;
-      addMine(currentTab, sym, px, amt);
+      addMine(currentTab, sym, px);
       render();
       window.scrollTo({top: 0, behavior: "smooth"});
     }
@@ -1519,6 +1525,181 @@ async function openSettings(){
   });
 }
 
+/* ---------- every call it made ---------- */
+let callsExpanded = false;
+function callHistoryHtml(key, s){
+  const open = (s.positions || []).map(p => {
+    const px = livePrice(p);
+    return {sym: p.symbol, bought: p.entry_date, sold: null, why: "still holding",
+            pct: p.entry_price ? (px / p.entry_price - 1) * 100 : 0};
+  });
+  const closed = (s.recent_trades || []).map(t => ({sym: t.symbol, bought: t.entry_date, sold: t.exit_date,
+                                                    why: t.reason, pct: t.pnl_pct}));
+  const all = [...open, ...closed].sort((a, b) => (b.sold || b.bought || "").localeCompare(a.sold || a.bought || ""));
+  if(!all.length) return `<div class="card"><h2>Every call it made</h2>
+    <p class="smallnote">Nothing yet — every stock it suggests appears here with what you'd have made buying when
+    it said and selling when it said.</p></div>`;
+  const avg = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const pc = v => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
+  let verdict = `If you'd bought all ${all.length} of its calls when it said: `;
+  if(closed.length){
+    const wins = closed.filter(c => c.pct > 0).length;
+    verdict += `the ${closed.length} it already sold averaged <b class="${avg(closed.map(c => c.pct)) >= 0 ? "up" : "down"}">${pc(avg(closed.map(c => c.pct)))}</b> each, `
+             + `${Math.round(wins / closed.length * 100)}% of them winners`;
+  }
+  if(open.length) verdict += `${closed.length ? "; the " : "the "}${open.length} still held are `
+                           + `<b class="${avg(open.map(c => c.pct)) >= 0 ? "up" : "down"}">${pc(avg(open.map(c => c.pct)))}</b> on average so far`;
+  verdict += ".";
+  const shown = callsExpanded ? all : all.slice(0, 10);
+  const rows = shown.map(c => `<div class="callrow"><b>${esc(c.sym)}</b>
+      <span>${fmtDate(c.bought)}${c.sold ? ` → ${fmtDate(c.sold)} · ${esc(c.why)}` : " · still holding"}</span>
+      <span class="cpct ${c.pct >= 0 ? "up" : "down"}">${pc(c.pct)}</span></div>`).join("");
+  const more = all.length > shown.length ? `<button class="btn2 ghost showmore" data-act="morecalls">Show all ${all.length} calls</button>` : "";
+  return `<details class="card foldcard" ${window.innerWidth > 700 ? "open" : ""}>
+    <summary><h2>Every call it made</h2></summary>
+    <span class="callverdict">${verdict}</span>${rows}${more}
+    <p class="smallnote">Exactly what following it would have done: bought when it said, sold when it said, at the
+    real prices of those moments (net of modeled slippage). The full history is archived in the public record.</p></details>`;
+}
+
+/* ---------- from a notification: "did you buy it?" / "did you sell it?" ---------- */
+function stratName(k){ return (STRATS[k] && STRATS[k].name) || k; }
+function planText(key, px){
+  const r = ruleFor(key), bits = [];
+  if(r.target_pct) bits.push(`+${+(r.target_pct * 100).toFixed(1)}% profit target`);
+  if(r.stop_pct) bits.push(`−${+(r.stop_pct * 100).toFixed(1)}% stop`);
+  if(key === "daytrade") bits.push("sold by the closing bell");
+  else if(r.max_hold_days) bits.push(`or after about ${r.max_hold_days} days`);
+  if(key === "longterm") return "Kept for the long run and rebalanced automatically.";
+  return bits.length ? "Sell plan: " + bits.join(", ") + "." : "";
+}
+function alertsHint(){
+  return alertState().on ? "" : `<p class="gnote">Turn on <b>🔔 Alerts</b> to get a notification when it's time to sell.</p>`;
+}
+function openBuyPrompt(key, sym, px){
+  const have = MINE.positions.find(p => p.symbol === sym && p.strategy === key);
+  const model = (DATA?.strategies?.[key]?.positions || []).find(p => p.symbol === sym);
+  const why = model && model.thesis ? `<p class="gnote">${esc(model.thesis)}</p>` : "";
+  const guess = liveQuotes[sym] || px || (model && model.entry_price) || "";
+  if(have){
+    openSheet(`<h2>📌 ${esc(sym)}</h2><p>You're already tracking ${esc(sym)} — bought at ${price(have.entry_price)}.
+      You'll be told when to sell it.</p>${alertsHint()}
+      <div class="sheetrow"><button class="btn2 cancel" id="bpClose" type="button">Close</button></div>`,
+      () => { $("bpClose").onclick = closeSheet; });
+    return;
+  }
+  openSheet(`<h2>🟢 Suggested buy: ${esc(sym)}</h2>
+    <p><b>${esc(stratName(key))}</b> bought ${esc(sym)}${model && model.entry_time ? ` at ${esc(model.entry_time)} New York time` : ""}.
+    ${planText(key)}</p>${why}
+    <p style="margin-top:6px"><b>Did you buy it?</b> Tell it what you paid and it will tell you when to sell.</p>
+    <label class="field" for="bpPx">Price you paid</label>
+    <input type="number" id="bpPx" step="0.01" inputmode="decimal" value="${guess ? (+guess).toFixed(2) : ""}">
+    <div class="sheetrow"><button class="btn2 save" id="bpYes" type="button">Yes — I bought it</button>
+      <button class="btn2 cancel" id="bpNo" type="button">No</button></div>
+    <div class="sstatus" id="sheetStatus"></div>`,
+  () => {
+    $("bpNo").onclick = closeSheet;
+    $("bpYes").onclick = () => {
+      const v = parseFloat($("bpPx").value);
+      if(!(v > 0)){ sheetStatus("Enter the price you paid.", "err"); return; }
+      addMine(key, sym, v); render();
+      openSheet(`<h2>📌 Tracking ${esc(sym)}</h2><p>Got it — bought at ${price(v)}. ${planText(key)}
+        You'll get a notification the moment it's time to sell${alertState().on ? "" : " once 🔔 Alerts are on"}.</p>
+        ${alertsHint()}<div class="sheetrow"><button class="btn2 save" id="bpDone" type="button">Done</button></div>`,
+        () => { $("bpDone").onclick = closeSheet; });
+    };
+  });
+}
+function openBatchPrompt(key, syms){
+  const model = DATA?.strategies?.[key]?.positions || [];
+  const rows = syms.map((sym, i) => {
+    const m = model.find(p => p.symbol === sym);
+    const tracked = MINE.positions.some(p => p.symbol === sym && p.strategy === key);
+    const guess = liveQuotes[sym] || (m && m.entry_price) || "";
+    return `<label class="pickrow"><input type="checkbox" data-i="${i}" ${tracked ? "disabled checked" : ""}>
+      <b>${esc(sym)}</b>${tracked ? `<span class="gnote">already tracking</span>` :
+      `<input type="number" step="0.01" inputmode="decimal" data-px="${i}" placeholder="price paid" value="${guess ? (+guess).toFixed(2) : ""}">`}</label>`;
+  }).join("");
+  openSheet(`<h2>🟢 ${esc(stratName(key))} bought ${syms.length} stocks</h2>
+    <p><b>Which did you buy?</b> Tick them and check the price you paid — it will tell you when to sell each one. ${planText(key)}</p>
+    ${rows}
+    <div class="sheetrow"><button class="btn2 save" id="bbSave" type="button">Track the ones I ticked</button>
+      <button class="btn2 cancel" id="bbNo" type="button">None</button></div>
+    <div class="sstatus" id="sheetStatus"></div>`,
+  () => {
+    $("bbNo").onclick = closeSheet;
+    $("bbSave").onclick = () => {
+      let n = 0, bad = 0;
+      document.querySelectorAll('#sheetBody input[type=checkbox][data-i]:not(:disabled)').forEach(cb => {
+        if(!cb.checked) return;
+        const i = cb.dataset.i, v = parseFloat(document.querySelector(`#sheetBody [data-px="${i}"]`).value);
+        if(v > 0){ addMine(key, syms[i], v); n++; } else bad++;
+      });
+      if(bad){ sheetStatus("Add the price you paid for each ticked stock.", "err"); return; }
+      render();
+      openSheet(`<h2>📌 Tracking ${n} stock${n === 1 ? "" : "s"}</h2><p>You'll be told when to sell each one.</p>${alertsHint()}
+        <div class="sheetrow"><button class="btn2 save" id="bbDone" type="button">Done</button></div>`,
+        () => { $("bbDone").onclick = closeSheet; });
+    };
+  });
+}
+function openSoldPrompt(key, syms, px){
+  const mine = MINE.positions.filter(p => p.strategy === key && syms.includes(p.symbol));
+  if(!mine.length){
+    openSheet(`<h2>🔴 ${esc(stratName(key))} sold ${esc(syms.join(", "))}</h2>
+      <p>You weren't tracking ${syms.length === 1 ? "it" : "any of them"}, so there's nothing for you to do.
+      The sale is in its record under <b>Every call it made</b>.</p>
+      <div class="sheetrow"><button class="btn2 cancel" id="spClose" type="button">Close</button></div>`,
+      () => { $("spClose").onclick = closeSheet; });
+    return;
+  }
+  const rows = mine.map(p => {
+    const guess = (syms.length === 1 && px) || liveQuotes[p.symbol] || "";
+    const res = guess ? (guess / p.entry_price - 1) * 100 : null;
+    return `<div class="pickrow"><span></span><b>${esc(p.symbol)}</b>
+      <input type="number" step="0.01" inputmode="decimal" data-id="${esc(p.id)}" placeholder="price sold" value="${guess ? (+guess).toFixed(2) : ""}"></div>
+      ${res != null ? `<p class="gnote" style="margin:0 0 6px">bought at ${price(p.entry_price)} → ${res >= 0 ? "+" : ""}${res.toFixed(1)}% at that price</p>` : ""}`;
+  }).join("");
+  openSheet(`<h2>🔴 Sell your ${esc(mine.map(p => p.symbol).join(", "))}</h2>
+    <p><b>${esc(stratName(key))}</b> just sold ${mine.length === 1 ? "it" : "them"}. <b>Did you sell yours?</b></p>${rows}
+    <div class="sheetrow"><button class="btn2 sold" id="spYes" type="button">Yes — I sold</button>
+      <button class="btn2 cancel" id="spNo" type="button">Not yet</button></div>
+    <div class="sstatus" id="sheetStatus"></div>`,
+  () => {
+    $("spNo").onclick = closeSheet;
+    $("spYes").onclick = () => {
+      const inputs = [...document.querySelectorAll('#sheetBody input[data-id]')];
+      if(inputs.some(i => !(parseFloat(i.value) > 0))){ sheetStatus("Enter the price you sold at.", "err"); return; }
+      const res = inputs.map(i => { const p = MINE.positions.find(x => x.id === i.dataset.id);
+        const v = parseFloat(i.value); const r = (v / p.entry_price - 1) * 100; closeMine(p.id, v); return `${p.symbol} ${r >= 0 ? "+" : ""}${r.toFixed(1)}%`; });
+      render();
+      openSheet(`<h2>✅ Sold</h2><p>Recorded: ${esc(res.join(" · "))}. Your finished trades are listed under Your positions.</p>
+        <div class="sheetrow"><button class="btn2 save" id="spDone" type="button">Done</button></div>`,
+        () => { $("spDone").onclick = closeSheet; });
+    };
+  });
+}
+/** Open whatever a tapped notification asked for, then tidy the address. */
+function handleLink(href){
+  let u;
+  try { u = new URL(href, location.href); } catch(e){ return; }
+  const act = u.searchParams.get("act"), key = u.searchParams.get("s");
+  if(!act || !ORDER.includes(key) || !DATA) return;
+  const sym = (u.searchParams.get("sym") || "").toUpperCase();
+  const syms = (u.searchParams.get("syms") || sym).split(",").map(x => x.trim().toUpperCase()).filter(x => /^[A-Z][A-Z0-9.\-]{0,9}$/.test(x));
+  const px = parseFloat(u.searchParams.get("px")) || null;
+  if(currentTab !== key){ currentTab = key; renderTabs(); render(); }
+  if(act === "bought" && syms.length) openBuyPrompt(key, syms[0], px);
+  else if(act === "batch" && syms.length) openBatchPrompt(key, syms);
+  else if((act === "sold" || act === "soldbatch") && syms.length) openSoldPrompt(key, syms, act === "sold" ? px : null);
+  try { history.replaceState(null, "", location.pathname + "#" + key); } catch(e){}
+}
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message", e => {
+    if(e.data && e.data.type === "open-link") handleLink(e.data.url);
+  });
+}
+
 /* ---------- boot ---------- */
 document.querySelectorAll(".tabbtn").forEach(btn=>{
   btn.addEventListener("click", ()=>{
@@ -1565,6 +1746,7 @@ $("sheet").addEventListener("click", e => { if(e.target === $("sheet")) closeShe
   syncPositions();
   if(await loadData()){
     renderTabs(); render();
+    handleLink(location.href);          // launched by tapping a notification
     buildTicker();
     quotePump();
     setInterval(async ()=>{ if(await loadData()){ renderTabs(); render(); } }, 5*60000);

@@ -344,5 +344,36 @@ await check("a subscription the browser dropped (410) is deleted", async () => {
   assert.equal(h.subscribers, 0);
 });
 
+await check("tapping a notification opens that stock: links carry act, strategy, symbol, price", async () => {
+  const [buy] = composeSignalMessages([{kind: "buy", strategy: "aggressive", symbol: "NVDA", price: 200.1, target: 240, stop: 184, date: "2026-12-28"}]);
+  const u = new URL(buy.url);
+  assert.equal(u.searchParams.get("act"), "bought"); assert.equal(u.searchParams.get("sym"), "NVDA");
+  assert.equal(u.searchParams.get("s"), "aggressive"); assert.equal(u.searchParams.get("px"), "200.1"); assert.equal(u.hash, "#aggressive");
+  const [batch] = composeSignalMessages(Array.from({length: 5}, (_, i) => ({kind: "buy", strategy: "growth", symbol: "S" + i, price: 10, date: "2026-12-28"})));
+  assert.equal(new URL(batch.url).searchParams.get("act"), "batch");
+  assert.equal(new URL(batch.url).searchParams.get("syms"), "S0,S1,S2,S3,S4");
+  const [sold] = composeSignalMessages([{kind: "sell", strategy: "daytrade", symbol: "TSLA", price: 106, pnl_pct: 2.9, date: "2026-12-28"}]);
+  assert.equal(new URL(sold.url).searchParams.get("act"), "sold");
+});
+
+await check("the machine sells a stock you track → YOU get 'sell yours', others get the generic note", async () => {
+  const env = await makeEnv();
+  const st = {picks: basePicks({buys: {aggressive: [{symbol: "NVDA", thesis: "t"}], growth: []}}), prices: {...ETFS, NVDA: {c: 200}}, now: MON("09:31")};
+  const a = await browserSub(), b = await browserSub();
+  await handle(post("/subscribe", {subscription: a, prefs: {mine: true, daily: false, daytrade: false},
+    positions: [{id: "mine-nvda", strategy: "aggressive", symbol: "NVDA", entry_price: 199, target_price: 240, stop_price: 150}]}), env, net(st));
+  await handle(post("/subscribe", {subscription: b, prefs: {mine: true, daily: true, daytrade: false}}), env, net(st));
+  await cronTick(env, MON("09:31"), net(st));
+  st.now = MON("09:35"); await cronTick(env, MON("09:35"), net(st));
+  st.prices.NVDA = {c: 180}; st.now = MON("10:00");           // machine's stop (−8% from 200) trips; yours (150) has not
+  await cronTick(env, MON("10:00"), net(st));
+  const toA = st.pushes.filter((p) => p.url === a.endpoint).length, toB = st.pushes.filter((p) => p.url === b.endpoint).length;
+  assert.equal(toA, 1, "you: one personal 'sell yours'"); assert.equal(toB, 1, "others: the generic sell");
+  const al = JSON.parse(env.KV.m.get("alerted"));
+  assert.ok(Object.values(al).some((m) => m["mine-nvda"] === "model-sell"), "remembered, so you are not told twice");
+  st.now = MON("10:05"); await cronTick(env, MON("10:05"), net(st));
+  assert.equal(st.pushes.filter((p) => p.url === a.endpoint).length, 0, "no repeat");
+});
+
 console.log(fails ? `\n${fails} FAILURES` : "\nALL ENGINE + WORKER TESTS PASSED");
 process.exit(fails ? 1 : 0);

@@ -175,6 +175,9 @@ export function composeSignalMessages(events) {
   for (const evs of groups.values()) {
     const {strategy, kind} = evs[0];
     const name = evs[0].strategy_name || NAMES[strategy] || strategy;
+    // tapping a notification opens the app ON that stock and asks whether you
+    // bought (or sold) it — the link carries everything the app needs
+    const link = (params) => `${SITE}?${new URLSearchParams({s: strategy, ...params})}#${strategy}`;
     const url = `${SITE}#${strategy}`;
     if (kind === "rebalance") {
       out.push({strategy, title: "🏛️ Nest Egg rebalanced", body: "Its five funds drifted, so it reset them to the target mix.",
@@ -184,8 +187,11 @@ export function composeSignalMessages(events) {
     if (evs.length > 3) {
       const syms = evs.map((e) => e.symbol);
       const list = syms.slice(0, 6).join(", ") + (syms.length > 6 ? ` +${syms.length - 6} more` : "");
-      out.push({strategy, title: `${kind === "buy" ? "🟢" : "🔴"} ${name} ${kind === "buy" ? "bought" : "sold"} ${evs.length} stocks`,
-                body: `${list}. Tap to see each one.`, tag: `${kind}-${strategy}-${evs[0].date}`, url});
+      out.push({strategy, kind, symbols: syms,
+                title: `${kind === "buy" ? "🟢" : "🔴"} ${name} ${kind === "buy" ? "bought" : "sold"} ${evs.length} stocks`,
+                body: `${list}. Tap to mark the ones you ${kind === "buy" ? "bought" : "sold"}.`,
+                tag: `${kind}-${strategy}-${evs[0].date}`,
+                url: link({act: kind === "buy" ? "batch" : "soldbatch", syms: syms.join(",")})});
       continue;
     }
     for (const e of evs) {
@@ -195,14 +201,14 @@ export function composeSignalMessages(events) {
         else if (e.target && e.stop && e.price)
           plan = ` Sell plan: ${sgn((e.target / e.price - 1) * 100)} profit target or ${sgn((e.stop / e.price - 1) * 100)} stop.`;
         else if (strategy === "longterm") plan = " Kept for the long run and rebalanced automatically.";
-        out.push({strategy, title: `🟢 Suggested buy: ${e.symbol}`,
+        out.push({strategy, kind, symbols: [e.symbol], title: `🟢 Suggested buy: ${e.symbol}`,
                   body: `${name} bought ${e.symbol}${e.time ? ` at ${e.time} New York time` : ""}.${plan}`,
-                  tag: `buy-${strategy}-${e.symbol}`, url});
+                  tag: `buy-${strategy}-${e.symbol}`, url: link({act: "bought", sym: e.symbol, px: e.price})});
       } else {
         const res = typeof e.pnl_pct === "number" ? ` — ${pct(e.pnl_pct)}` : "";
-        out.push({strategy, title: `🔴 Suggested sell: ${e.symbol}`,
+        out.push({strategy, kind, symbols: [e.symbol], title: `🔴 Suggested sell: ${e.symbol}`,
                   body: `${name} sold ${e.symbol}${res}${e.reason ? ` (${e.reason})` : ""}.`,
-                  tag: `sell-${strategy}-${e.symbol}`, url});
+                  tag: `sell-${strategy}-${e.symbol}`, url: link({act: "sold", sym: e.symbol, px: e.price})});
       }
     }
   }
@@ -292,8 +298,38 @@ export async function cronTick(env, now = new Date(), fetchImpl = fetch, {force 
   const messages = [...queued, ...composeSignalMessages(events)];
   state.outbox = [];
   if (vapid && subs.length) {
+    // when the machine sells a stock YOU track, you get "sell yours" instead of
+    // the generic note — whatever the reason (trend broke, time up, target...)
+    const sells = events.filter((e) => e.kind === "sell");
+    const personal = [];                                    // [{sub, msg, posId}]
+    const covered = new Set();                              // "subId|strategy|SYM"
+    const allAlerted = sells.length ? ((await env.KV.get("alerted", "json")) || {}) : null;
+    for (const e of sells) {
+      for (const sub of subs) {
+        if (!cleanPrefs(sub.rec.prefs).mine) continue;
+        for (const p of sub.rec.positions || []) {
+          if (p.symbol !== e.symbol || p.strategy !== e.strategy) continue;
+          covered.add(`${sub.id}|${e.strategy}|${e.symbol}`);
+          if ((allAlerted[sub.id] || {})[p.id]) continue;   // already told to sell this one
+          const mine = typeof e.price === "number" ? ` You're ${pct((e.price / p.entry_price - 1) * 100)} on yours.` : "";
+          personal.push({sub, posId: p.id, msg: {strategy: e.strategy, title: `🔴 Sell your ${e.symbol}`,
+            body: `${NAMES[e.strategy]} just sold it${e.reason ? ` — ${e.reason}` : ""}.${mine}`,
+            tag: `mine-${p.id}`,
+            url: `${SITE}?${new URLSearchParams({act: "sold", s: e.strategy, sym: e.symbol, px: e.price})}#${e.strategy}`}});
+        }
+      }
+    }
+    let alertedChanged = false;
+    for (const {sub, posId, msg} of personal) {
+      if (report.pushes >= PUSH_BUDGET) { state.outbox.push(msg); continue; }
+      const r = await deliver(env, sub, msg, vapid, report, fetchImpl);
+      if (r && r.ok) { (allAlerted[sub.id] ||= {})[posId] = "model-sell"; alertedChanged = true; report.alerts++; }
+    }
+    if (alertedChanged) await env.KV.put("alerted", JSON.stringify(allAlerted));
     for (const m of messages) {
-      const targets = subs.filter((s) => wants(s.rec.prefs, m.strategy));
+      const targets = subs.filter((s) => wants(s.rec.prefs, m.strategy) &&
+        !(m.kind === "sell" && (m.symbols || []).length === 1 && covered.has(`${s.id}|${m.strategy}|${m.symbols[0]}`)));
+      if (!targets.length) continue;
       if (report.pushes + targets.length > PUSH_BUDGET) { state.outbox.push(m); continue; }
       for (const sub of targets) await deliver(env, sub, m, vapid, report, fetchImpl);
     }
