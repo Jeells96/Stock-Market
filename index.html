@@ -322,6 +322,53 @@
     background:var(--gold);color:#08111f;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
   .gatecard svg{width:18px;height:18px;vertical-align:-3px;margin:0 2px;display:inline-block}
   .gnote{font-size:12px;color:var(--gold-dim);line-height:1.5}
+  .hdrbtns{flex-wrap:wrap}
+  .evalview{position:fixed;inset:0;z-index:60;background:#060d19;display:flex;flex-direction:column}
+  .evalview[hidden]{display:none}
+  body.evalopen{overflow:hidden}
+  .evhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+    border-bottom:1px solid var(--line-strong);background:#08111f}
+  .evhead b{font-family:'Cormorant Garamond',serif;font-size:21px;color:#fff;margin-right:10px}
+  .evhead span{font-size:11px;color:var(--gold-dim);font-family:'JetBrains Mono',monospace}
+  .evbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
+  .evfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line-strong);background:#08111f;font-size:12px;color:var(--cream)}
+  .evfoot .btn2{min-width:110px}
+  .evfoot .btn2:disabled{opacity:.4}
+  .evmkt{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-bottom:12px}
+  .evmkt div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:9.5px;letter-spacing:.05em;color:var(--gold-dim)}
+  .evmkt div b{display:block;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#fff;margin-top:2px;letter-spacing:0}
+  .evalert{border:1px solid var(--gold);background:rgba(201,168,92,.08);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;color:var(--ivory)}
+  .evsec{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+  .evsec>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px}
+  .evsec>summary::-webkit-details-marker{display:none}
+  .evsec>summary h3{margin:0;font-family:'Cormorant Garamond',serif;font-size:20px;color:#fff}
+  .evsec>summary span{font-family:'JetBrains Mono',monospace;font-size:12px;margin-left:auto;line-height:1.4}
+  .evrules{font-size:11px;line-height:1.6;color:var(--gold-dim);padding:0 14px 10px;font-family:'JetBrains Mono',monospace}
+  .evrow{border-top:1px solid var(--line);padding:11px 14px}
+  .evrow.focus{background:rgba(201,168,92,.10);box-shadow:inset 3px 0 0 var(--gold)}
+  .evtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .evtop .sym{font-family:'Cormorant Garamond',serif;font-size:22px;color:#fff;font-weight:700}
+  .evtop .pl{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700}
+  .sig{font-size:10px;font-weight:700;letter-spacing:.06em;padding:3px 7px;border-radius:5px;font-family:'JetBrains Mono',monospace}
+  .sig.hold{background:#1e293b;color:#cbd5e1}.sig.new{background:#14532d;color:#86efac}
+  .sig.sell{background:#7f1d1d;color:#fecaca}.sig.warn{background:#713f12;color:#fde68a}.sig.good{background:#064e3b;color:#6ee7b7}
+  .evgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:4px 12px;margin:8px 0 6px;
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--cream)}
+  .evgrid i{font-style:normal;color:var(--gold-dim);display:block;font-size:10px;letter-spacing:.05em}
+  .evbar{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#7f1d1d,#334155 45%,#334155 55%,#064e3b);margin:8px 0 4px}
+  .evbar b{position:absolute;top:-4px;width:3px;height:14px;background:#fff;border-radius:2px;transform:translateX(-1px)}
+  .evbar small{position:absolute;top:8px;font-size:9px;color:var(--gold-dim);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0 4px}
+  .chip{text-transform:none;letter-spacing:0;max-width:100%;white-space:normal;line-height:1.35;font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:3px 7px;border-radius:5px;border:1px solid var(--line-strong);color:var(--cream)}
+  .chip.ok{border-color:#065f46;color:#6ee7b7}.chip.bad{border-color:#991b1b;color:#fca5a5}.chip.info{color:var(--gold-dim)}
+  .evact{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:var(--ivory);flex-wrap:wrap}
+  .evact label{display:flex;align-items:center;gap:7px;cursor:pointer}
+  .evact input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
+  .evact input[type=number]{width:96px;font-family:'JetBrains Mono',monospace;font-size:14px;padding:6px 8px;border-radius:7px;
+    background:#08111f;color:#fff;border:1px solid var(--line-strong)}
+  .evact .yours{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--gold)}
+  .evdone{border:1px solid #065f46;background:rgba(6,78,59,.25);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;color:#d1fae5}
   .signin{text-align:left;margin:4px 0 6px}
   .signin label{display:block;font-size:12px;color:var(--gold-dim);letter-spacing:.06em;margin:12px 0 5px}
   .signin input{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;padding:12px 14px;border-radius:9px;
@@ -365,6 +412,13 @@
 <body data-palette="#c026d3,#ea580c,#16a34a,#0284c7">
 
 <div id="gate"><div class="gatecard" id="gateCard"></div></div>
+<div class="evalview" id="evalView" hidden>
+  <div class="evhead"><div><b>📋 Evaluation</b><span id="evClock"></span></div>
+    <button class="hbtn" id="evClose" type="button">✕ Close</button></div>
+  <div class="evbody" id="evBody"></div>
+  <div class="evfoot"><span id="evCount">Tick what you bought or sold, then save.</span>
+    <button class="btn2 save" id="evSave" type="button" disabled>Save</button></div>
+</div>
 <div class="sheet" id="sheet" hidden><div class="sheetcard"><button class="sheetx" id="sheetX" type="button" aria-label="Close">×</button><div id="sheetBody"></div></div></div>
 
 <div class="ticker-bar">
@@ -376,6 +430,7 @@
 <p class="statusline" id="statusline">Loading…</p>
 <div class="hdrbtns">
   <button class="hbtn" id="btnProfile" type="button" hidden>👤</button>
+  <button class="hbtn" id="btnEval" type="button">📋 Evaluate</button>
   <button class="hbtn" id="btnAlerts" type="button">🔔 Alerts</button>
   <button class="hbtn" id="btnSettings" type="button">⚙️ Settings</button>
 </div>
@@ -476,7 +531,13 @@ async function loadData(){
     st.board = {...boards[k], rows: (boards[k].rows || []).map(r => ({...r, held: held.has(r.symbol),
                                                                       buy: !!r.buy && !held.has(r.symbol)}))};
   }
+  if(picks.status === "fulfilled" && picks.value){
+    d.market = picks.value.market || null;
+    d.exits = picks.value.exits || {};
+    d.research_session = picks.value.market?.session || picks.value.as_of;
+  }
   DATA = d;
+  if(!$("evalView").hidden) renderEval();      // keep an open evaluation page current
   return true;
 }
 
@@ -1695,123 +1756,257 @@ function planText(key, px){
 function alertsHint(){
   return alertState().on ? "" : `<p class="gnote">Turn on <b>🔔 Alerts</b> to get a notification when it's time to sell.</p>`;
 }
-function openBuyPrompt(key, sym, px){
-  const have = MINE.positions.find(p => p.symbol === sym && p.strategy === key);
-  const model = (DATA?.strategies?.[key]?.positions || []).find(p => p.symbol === sym);
-  const why = model && model.thesis ? `<p class="gnote">${esc(model.thesis)}</p>` : "";
-  const guess = liveQuotes[sym] || px || (model && model.entry_price) || "";
-  if(have){
-    openSheet(`<h2>📌 ${esc(sym)}</h2><p>You're already tracking ${esc(sym)} — bought at ${price(have.entry_price)}.
-      You'll be told when to sell it.</p>${alertsHint()}
-      <div class="sheetrow"><button class="btn2 cancel" id="bpClose" type="button">Close</button></div>`,
-      () => { $("bpClose").onclick = closeSheet; });
-    return;
+/* ---------- the evaluation page ----------
+ * Every notification opens this. A technical sheet of everything the site
+ * holds: entry, last, P/L, distance to target and stop, the breakeven lock,
+ * time exit, and each rule's input with pass/fail — so you can see exactly
+ * what is saying buy, hold or sell. Tick what you bought or sold; save. */
+let EVAL = {focus: new Set(), key: null, act: null, done: ""};
+const f1 = v => (v == null || isNaN(v)) ? "—" : `${v >= 0 ? "+" : ""}${(+v).toFixed(1)}%`;
+const f2 = v => (v == null || isNaN(v)) ? "—" : `${v >= 0 ? "+" : ""}${(+v).toFixed(2)}%`;
+const chip = (ok, text) => `<span class="chip ${ok === true ? "ok" : ok === false ? "bad" : "info"}">${ok === true ? "✔ " : ok === false ? "✘ " : ""}${text}</span>`;
+function boardRow(key, sym){ return (DATA?.strategies?.[key]?.board?.rows || []).find(r => r.symbol === sym) || null; }
+function nyDate(){ return nyToday(); }
+function daysBetween(a, b){ return Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000); }
+
+/** What the rules say about one open position right now. */
+function evalSignal(key, p, px, R){
+  const exitFlag = DATA?.exits?.[key]?.[p.symbol];
+  const today = nyDate();
+  if(p.stop_price && px <= p.stop_price) return {cls: "sell", tag: "SELL · STOP HIT", why: `last ${price(px)} ≤ stop ${price(p.stop_price)}`};
+  if(p.target_price && px >= p.target_price) return {cls: "sell", tag: "SELL · TARGET HIT", why: `last ${price(px)} ≥ target ${price(p.target_price)}`};
+  if(exitFlag) return {cls: "sell", tag: "SELL SIGNAL", why: `exit flag: ${exitFlag}`};
+  if(p.hold_until && today >= p.hold_until) return {cls: "sell", tag: "SELL · TIME EXIT", why: `holding limit reached (${fmtDate(p.hold_until)})`};
+  if(key === "daytrade"){
+    const c = etClock(), [fh, fm] = String(R.flat_at || "15:50").split(":").map(Number);
+    if(c.mins >= fh * 60 + fm - 15) return {cls: "warn", tag: "SELLS BY " + (R.flat_at || "15:50"), why: "day trades are never held overnight"};
   }
-  openSheet(`<h2>🟢 Suggested buy: ${esc(sym)}</h2>
-    <p><b>${esc(stratName(key))}</b> bought ${esc(sym)}${model && model.entry_time ? ` at ${esc(model.entry_time)} New York time` : ""}.
-    ${planText(key)}</p>${why}
-    <p style="margin-top:6px"><b>Did you buy it?</b> Tell it what you paid and it will tell you when to sell.</p>
-    <label class="field" for="bpPx">Price you paid</label>
-    <input type="number" id="bpPx" step="0.01" inputmode="decimal" value="${guess ? (+guess).toFixed(2) : ""}">
-    <div class="sheetrow"><button class="btn2 save" id="bpYes" type="button">Yes — I bought it</button>
-      <button class="btn2 cancel" id="bpNo" type="button">No</button></div>
-    <div class="sstatus" id="sheetStatus"></div>`,
-  () => {
-    $("bpNo").onclick = closeSheet;
-    $("bpYes").onclick = () => {
-      const v = parseFloat($("bpPx").value);
-      if(!(v > 0)){ sheetStatus("Enter the price you paid.", "err"); return; }
-      addMine(key, sym, v); render();
-      openSheet(`<h2>📌 Tracking ${esc(sym)}</h2><p>Got it — bought at ${price(v)}. ${planText(key)}
-        You'll get a notification the moment it's time to sell${alertState().on ? "" : " once 🔔 Alerts are on"}.</p>
-        ${alertsHint()}<div class="sheetrow"><button class="btn2 save" id="bpDone" type="button">Done</button></div>`,
-        () => { $("bpDone").onclick = closeSheet; });
-    };
-  });
+  if(p.stop_price && (px - p.stop_price) / px < 0.02) return {cls: "warn", tag: "NEAR STOP", why: `${f1((p.stop_price / px - 1) * 100)} to the stop`};
+  if(p.target_price && (p.target_price - px) / px < 0.02) return {cls: "good", tag: "NEAR TARGET", why: `${f1((p.target_price / px - 1) * 100)} to the target`};
+  if(p.entry_date === today) return {cls: "new", tag: "NEW BUY", why: `bought ${p.entry_time ? p.entry_time + " ET" : "today"}`};
+  return {cls: "hold", tag: "HOLD", why: "no exit rule triggered"};
 }
-function openBatchPrompt(key, syms){
-  const model = DATA?.strategies?.[key]?.positions || [];
-  const rows = syms.map((sym, i) => {
-    const m = model.find(p => p.symbol === sym);
-    const tracked = MINE.positions.some(p => p.symbol === sym && p.strategy === key);
-    const guess = liveQuotes[sym] || (m && m.entry_price) || "";
-    return `<label class="pickrow"><input type="checkbox" data-i="${i}" ${tracked ? "disabled checked" : ""}>
-      <b>${esc(sym)}</b>${tracked ? `<span class="gnote">already tracking</span>` :
-      `<input type="number" step="0.01" inputmode="decimal" data-px="${i}" placeholder="price paid" value="${guess ? (+guess).toFixed(2) : ""}">`}</label>`;
-  }).join("");
-  openSheet(`<h2>🟢 ${esc(stratName(key))} bought ${syms.length} stocks</h2>
-    <p><b>Which did you buy?</b> Tick them and check the price you paid — it will tell you when to sell each one. ${planText(key)}</p>
-    ${rows}
-    <div class="sheetrow"><button class="btn2 save" id="bbSave" type="button">Track the ones I ticked</button>
-      <button class="btn2 cancel" id="bbNo" type="button">None</button></div>
-    <div class="sstatus" id="sheetStatus"></div>`,
-  () => {
-    $("bbNo").onclick = closeSheet;
-    $("bbSave").onclick = () => {
-      let n = 0, bad = 0;
-      document.querySelectorAll('#sheetBody input[type=checkbox][data-i]:not(:disabled)').forEach(cb => {
-        if(!cb.checked) return;
-        const i = cb.dataset.i, v = parseFloat(document.querySelector(`#sheetBody [data-px="${i}"]`).value);
-        if(v > 0){ addMine(key, syms[i], v); n++; } else bad++;
-      });
-      if(bad){ sheetStatus("Add the price you paid for each ticked stock.", "err"); return; }
-      render();
-      openSheet(`<h2>📌 Tracking ${n} stock${n === 1 ? "" : "s"}</h2><p>You'll be told when to sell each one.</p>${alertsHint()}
-        <div class="sheetrow"><button class="btn2 save" id="bbDone" type="button">Done</button></div>`,
-        () => { $("bbDone").onclick = closeSheet; });
-    };
-  });
-}
-function openSoldPrompt(key, syms, px){
-  const mine = MINE.positions.filter(p => p.strategy === key && syms.includes(p.symbol));
-  if(!mine.length){
-    openSheet(`<h2>🔴 ${esc(stratName(key))} sold ${esc(syms.join(", "))}</h2>
-      <p>You weren't tracking ${syms.length === 1 ? "it" : "any of them"}, so there's nothing for you to do.
-      The sale is in its record under <b>Every call it made</b>.</p>
-      <div class="sheetrow"><button class="btn2 cancel" id="spClose" type="button">Close</button></div>`,
-      () => { $("spClose").onclick = closeSheet; });
-    return;
+
+/** Each rule input with pass/fail, per strategy. */
+function evalChips(key, sym, R){
+  const r = boardRow(key, sym) || {}, q = quoteInfo[sym], out = [];
+  const flag = DATA?.exits?.[key]?.[sym];
+  if(key === "aggressive"){
+    out.push(chip(r.r3m != null ? r.r3m > 0 : null, `3M ${f1(r.r3m)} >0`));
+    out.push(chip(r.r6m != null ? r.r6m > 0 : null, `6M ${f1(r.r6m)} >0`));
+    out.push(chip(r.r1w != null ? r.r1w >= -2 && r.r1w <= 15 : null, `1W ${f1(r.r1w)} in −2…+15`));
+    out.push(chip(r.range_pos != null ? r.range_pos >= 55 : null, `52W pos ${r.range_pos ?? "—"}% ≥55`));
+    if(r.range_pos != null && r.r1w != null) out.push(chip(!(r.range_pos > 99.5 && r.r1w > 8), "no blow-off top"));
+    out.push(chip(null, `vol ${r.vol ?? "—"}%`));
+    if(r.score != null) out.push(chip(null, `score ${(+r.score).toFixed(2)} · #${r.rank}/${r.of}`));
+    out.push(chip(flag ? false : (r.r3m != null ? true : null), flag ? "exit rule tripped" : `exit watch: 3M ≤0 or pos <35%`));
+  } else if(key === "growth"){
+    out.push(chip(r.r3m != null ? r.r3m > 0 : null, `3M ${f1(r.r3m)} >0`));
+    out.push(chip(r.r6m != null ? r.r6m > 0 : null, `6M ${f1(r.r6m)} >0`));
+    out.push(chip(r.r12m != null ? r.r12m > 0 : null, `12M ${f1(r.r12m)} >0`));
+    out.push(chip(r.vol != null ? r.vol <= 45 : null, `vol ${r.vol ?? "—"}% ≤45`));
+    out.push(chip(r.range_pos != null ? r.range_pos >= 65 : null, `52W pos ${r.range_pos ?? "—"}% ≥65`));
+    if(r.score != null) out.push(chip(null, `score ${(+r.score).toFixed(2)} · #${r.rank}/${r.of}`));
+    out.push(chip(flag ? false : (r.r6m != null ? true : null), flag ? "exit rule tripped" : `exit watch: 6M/12M ≤0 or pos <45%`));
+  } else if(key === "daytrade"){
+    const lo = (R.min_gap ?? .02) * 100, hi = (R.max_gap ?? .08) * 100;
+    const g = q ? q.chg : null;
+    out.push(chip(g != null ? g >= lo && g <= hi : null, `day ${f2(g)} in +${lo}…+${hi}%`));
+    out.push(chip(q && q.o ? q.px > q.o : null, q && q.o ? `last ${price(q.px)} vs open ${price(q.o)}` : "above open"));
+    const spy = quoteInfo.SPY;
+    out.push(chip(spy ? spy.chg > (R.tape_filter ?? -.01) * 100 : null, `SPY ${f2(spy?.chg)} > ${((R.tape_filter ?? -.01) * 100).toFixed(0)}%`));
+    const veto = (r.news || {}).verdict === "negative";
+    out.push(chip(!veto, veto ? "negative news" : "news ok"));
+    out.push(chip(null, `window ${R.entry_after || "09:35"}–${R.entry_cutoff || "11:30"} · flat ${R.flat_at || "15:50"}`));
   }
-  const rows = mine.map(p => {
-    const guess = (syms.length === 1 && px) || liveQuotes[p.symbol] || "";
-    const res = guess ? (guess / p.entry_price - 1) * 100 : null;
-    return `<div class="pickrow"><span></span><b>${esc(p.symbol)}</b>
-      <input type="number" step="0.01" inputmode="decimal" data-id="${esc(p.id)}" placeholder="price sold" value="${guess ? (+guess).toFixed(2) : ""}"></div>
-      ${res != null ? `<p class="gnote" style="margin:0 0 6px">bought at ${price(p.entry_price)} → ${res >= 0 ? "+" : ""}${res.toFixed(1)}% at that price</p>` : ""}`;
-  }).join("");
-  openSheet(`<h2>🔴 Sell your ${esc(mine.map(p => p.symbol).join(", "))}</h2>
-    <p><b>${esc(stratName(key))}</b> just sold ${mine.length === 1 ? "it" : "them"}. <b>Did you sell yours?</b></p>${rows}
-    <div class="sheetrow"><button class="btn2 sold" id="spYes" type="button">Yes — I sold</button>
-      <button class="btn2 cancel" id="spNo" type="button">Not yet</button></div>
-    <div class="sstatus" id="sheetStatus"></div>`,
-  () => {
-    $("spNo").onclick = closeSheet;
-    $("spYes").onclick = () => {
-      const inputs = [...document.querySelectorAll('#sheetBody input[data-id]')];
-      if(inputs.some(i => !(parseFloat(i.value) > 0))){ sheetStatus("Enter the price you sold at.", "err"); return; }
-      const res = inputs.map(i => { const p = MINE.positions.find(x => x.id === i.dataset.id);
-        const v = parseFloat(i.value); const r = (v / p.entry_price - 1) * 100; closeMine(p.id, v); return `${p.symbol} ${r >= 0 ? "+" : ""}${r.toFixed(1)}%`; });
-      render();
-      openSheet(`<h2>✅ Sold</h2><p>Recorded: ${esc(res.join(" · "))}. Your finished trades are listed under Your positions.</p>
-        <div class="sheetrow"><button class="btn2 save" id="spDone" type="button">Done</button></div>`,
-        () => { $("spDone").onclick = closeSheet; });
-    };
+  const n = r.news;
+  if(n && n.n) out.push(chip(n.verdict === "negative" ? false : null, `news 7d ${n.pos}▲ ${n.neg}▼ of ${n.n}`));
+  return out.join("");
+}
+
+function evalLevels(key, p, px, R){
+  const cells = [];
+  cells.push(`<div><i>ENTRY</i>${price(p.entry_price)} · ${fmtDate(p.entry_date)}${p.entry_time ? " " + p.entry_time : ""}</div>`);
+  const q = quoteInfo[p.symbol];
+  cells.push(`<div><i>LAST</i>${price(px)}${q ? ` · day ${f2(q.chg)}` : ""}</div>`);
+  if(p.target_price) cells.push(`<div><i>TARGET</i>${price(p.target_price)} · ${f1((p.target_price / px - 1) * 100)}</div>`);
+  if(p.stop_price) cells.push(`<div><i>STOP${p.be_locked ? " (BREAKEVEN)" : ""}</i>${price(p.stop_price)} · ${f1((p.stop_price / px - 1) * 100)}</div>`);
+  if(R.be_trigger && !p.be_locked) cells.push(`<div><i>BE LOCK AT</i>${f1(R.be_trigger * 100)} · ${price(p.entry_price * (1 + R.be_trigger))}</div>`);
+  if(p.hold_until) cells.push(`<div><i>TIME EXIT</i>${fmtDate(p.hold_until)} · ${Math.max(0, daysBetween(nyDate(), p.hold_until))}d left</div>`);
+  if(key === "daytrade") cells.push(`<div><i>FLAT AT</i>${R.flat_at || "15:50"} ET</div>`);
+  let bar = "";
+  if(p.target_price && p.stop_price && p.target_price > p.stop_price){
+    const at = x => Math.max(0, Math.min(100, (x - p.stop_price) / (p.target_price - p.stop_price) * 100));
+    bar = `<div class="evbar"><b style="left:${at(px)}%"></b><b style="left:${at(p.entry_price)}%;background:var(--gold);opacity:.7"></b>
+      <small style="left:0">stop</small><small style="left:${at(p.entry_price)}%;transform:translateX(-50%)">entry</small>
+      <small style="right:0">target</small></div>`;
+  }
+  return `<div class="evgrid">${cells.join("")}</div>${bar}`;
+}
+
+function evalAction(key, sym, px, siteSold){
+  const mine = MINE.positions.find(m => m.symbol === sym && m.strategy === key);
+  const id = `${key}|${sym}`;
+  if(mine){
+    const r = (px / mine.entry_price - 1) * 100;
+    return `<div class="evact"><span class="yours">YOU: ${price(mine.entry_price)} → ${f1(r)}</span>
+      <label><input type="checkbox" data-ev="sell" data-k="${id}"> I sold at</label>
+      <input type="number" step="0.01" inputmode="decimal" data-evpx="${id}" value="${px ? (+px).toFixed(2) : ""}"></div>`;
+  }
+  if(siteSold) return "";
+  return `<div class="evact"><label><input type="checkbox" data-ev="buy" data-k="${id}"> I bought at</label>
+    <input type="number" step="0.01" inputmode="decimal" data-evpx="${id}" value="${px ? (+px).toFixed(2) : ""}"></div>`;
+}
+
+function evalRulesLine(key, R){
+  if(key === "daytrade") return `ENTRY day +${(R.min_gap ?? .02) * 100}…+${(R.max_gap ?? .08) * 100}% & last > open & SPY > ${((R.tape_filter ?? -.01) * 100).toFixed(0)}% & no neg news, ${R.entry_after}–${R.entry_cutoff} ET · EXIT +${(R.target_pct * 100).toFixed(1)}% / −${(R.stop_pct * 100).toFixed(1)}% · BE @ +${((R.be_trigger || 0) * 100).toFixed(1)}% · flat ${R.flat_at}`;
+  if(key === "aggressive") return `ENTRY 3M>0 & 6M>0 & 1W −2…+15% & 52W pos ≥55% & no blow-off & SPY pos ≥40% · RANK 0.6·z(3M/vol)+0.4·z(6M/vol) · EXIT +${(R.target_pct * 100).toFixed(0)}% / −${(R.stop_pct * 100).toFixed(0)}% · BE @ +${((R.be_trigger || 0) * 100).toFixed(0)}% · ${R.max_hold_days || "—"}d · 3M ≤0 or pos <35%`;
+  if(key === "growth") return `ENTRY 3M,6M,12M >0 & vol ≤45% & 52W pos ≥65% · RANK 0.55·z(6M/vol)+0.25·z(3M/vol)+0.4·pos · EXIT +${(R.target_pct * 100).toFixed(0)}% / −${(R.stop_pct * 100).toFixed(0)}% · 6M/12M ≤0 or pos <45%`;
+  const al = R.allocation || {};
+  return `ALLOCATION ${Object.entries(al).map(([s, w]) => `${s} ${(w * 100).toFixed(0)}%`).join(" · ")} · REBALANCE when a weight drifts ±${((R.drift || .05) * 100).toFixed(0)}pt`;
+}
+
+function renderEval(){
+  if(!DATA) return;
+  const today = nyDate(), c = etClock();
+  $("evClock").textContent = new Date().toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/New_York"}) + " ET";
+  const spy = quoteInfo.SPY, mk = DATA.market || {};
+  const open = c.day > 0 && c.day < 6 && c.mins >= 570 && c.mins < 960;
+  let html = EVAL.done ? `<div class="evdone">${EVAL.done}</div>` : "";
+  html += `<div class="evmkt">
+    <div>MARKET<b>${open ? "OPEN" : "CLOSED"}</b></div>
+    <div>SPY DAY<b class="${(spy?.chg || 0) >= 0 ? "up" : "down"}">${f2(spy?.chg)}</b></div>
+    <div>SPY 52W POS<b>${mk.spy_range_pos != null ? `${mk.spy_range_pos}% · ${mk.risk_on === false ? "RISK-OFF" : "RISK-ON"}` : "—"}</b></div>
+    <div>RESEARCH<b>${esc(DATA.research_session || "—")}</b></div>
+    <div>ENGINE<b>every ${DATA.settings?.interval_min || 5} min</b></div>
+  </div>`;
+  if(EVAL.focus.size){
+    const what = EVAL.act === "sold" || EVAL.act === "soldbatch" ? "sold" : EVAL.act ? "bought" : "flagged";
+    html += `<div class="evalert">🔔 This alert: <b>${esc(stratName(EVAL.key))}</b> ${what} <b>${esc([...EVAL.focus].join(", "))}</b> — highlighted below.</div>`;
+  }
+  for(const key of ORDER){
+    const st = DATA.strategies[key]; if(!st) continue;
+    const R = Object.assign({}, RULE_DEFAULTS[key] || {}, st.rules || {});
+    let pos = (st.positions || []).slice();
+    pos.sort((a, b) => (EVAL.focus.has(b.symbol) && EVAL.key === key) - (EVAL.focus.has(a.symbol) && EVAL.key === key)
+                     || (b.entry_date || "").localeCompare(a.entry_date || ""));
+    const pls = pos.map(p => (livePrice(p) / p.entry_price - 1) * 100);
+    const avg = pls.length ? pls.reduce((x, y) => x + y, 0) / pls.length : null;
+    const sold = (st.recent_trades || []).filter(t => t.exit_date === today);
+    const rows = pos.map(p => {
+      const px = livePrice(p), pl = (px / p.entry_price - 1) * 100;
+      const sg = key === "longterm" ? null : evalSignal(key, p, px, R);
+      const focus = EVAL.key === key && EVAL.focus.has(p.symbol);
+      let extra = "";
+      if(key === "longterm"){
+        const eq = st.equity || 1, w = (px * (p.shares || 1)) / eq * 100, tgt = ((R.allocation || {})[p.symbol] || 0) * 100;
+        extra = `<div class="chips">${chip(Math.abs(w - tgt) <= (R.drift || .05) * 100, `weight ${w.toFixed(1)}% vs ${tgt.toFixed(0)}% (${f1(w - tgt).replace("%", "pt")})`)}</div>`;
+      }
+      return `<div class="evrow${focus ? " focus" : ""}" id="ev-${key}-${esc(p.symbol)}">
+        <div class="evtop"><span class="sym">${esc(p.symbol)}</span>
+          ${sg ? `<span class="sig ${sg.cls}">${sg.tag}</span>` : ""}
+          <span class="pl ${pl >= 0 ? "up" : "down"}">${f2(pl)}</span></div>
+        ${sg ? `<div class="gnote" style="margin-top:3px">${esc(sg.why)}</div>` : ""}
+        ${key === "longterm" ? `<div class="evgrid"><div><i>ENTRY</i>${price(p.entry_price)} · ${fmtDate(p.entry_date)}</div><div><i>LAST</i>${price(px)}</div></div>` : evalLevels(key, p, px, R)}
+        ${key === "longterm" ? extra : `<div class="chips">${evalChips(key, p.symbol, R)}</div>`}
+        ${evalAction(key, p.symbol, px, false)}
+      </div>`;
+    }).join("");
+    const soldRows = sold.map(t => {
+      const focus = EVAL.key === key && EVAL.focus.has(t.symbol);
+      return `<div class="evrow${focus ? " focus" : ""}">
+        <div class="evtop"><span class="sym">${esc(t.symbol)}</span><span class="sig sell">SOLD ${esc(t.exit_time || "")}</span>
+          <span class="pl ${t.pnl_pct >= 0 ? "up" : "down"}">${f2(t.pnl_pct)}</span></div>
+        <div class="evgrid"><div><i>ENTRY</i>${price(t.entry_price)} · ${esc(t.entry_time || fmtDate(t.entry_date))}</div>
+          <div><i>EXIT</i>${price(t.exit_price)}</div><div><i>RULE</i>${esc(t.reason)}</div></div>
+        ${evalAction(key, t.symbol, t.exit_price, true)}</div>`;
+    }).join("");
+    const head = `${pos.length} open${avg != null ? ` · avg ${f1(avg)}` : ""}${sold.length ? ` · ${sold.length} sold today` : ""}`;
+    const openIt = !EVAL.key || EVAL.key === key || window.innerWidth > 700;
+    html += `<details class="evsec" ${openIt ? "open" : ""}><summary><h3>${STRATS[key].icon} ${esc(stratName(key))}</h3>
+      <span class="${avg == null ? "" : avg >= 0 ? "up" : "down"}">${head}</span></summary>
+      <div class="evrules">${evalRulesLine(key, R)}</div>
+      ${rows || `<div class="evrow gnote">Nothing open right now.</div>`}${soldRows}</details>`;
+  }
+  // stocks you track that the site no longer holds
+  const siteHeld = new Set(ORDER.flatMap(k => (DATA.strategies[k]?.positions || []).map(p => k + "|" + p.symbol)));
+  const soldToday = new Set(ORDER.flatMap(k => (DATA.strategies[k]?.recent_trades || []).filter(t => t.exit_date === today).map(t => k + "|" + t.symbol)));
+  const orphans = MINE.positions.filter(m => !siteHeld.has(m.strategy + "|" + m.symbol) && !soldToday.has(m.strategy + "|" + m.symbol));
+  if(orphans.length){
+    html += `<details class="evsec" open><summary><h3>👤 Yours only</h3><span>${orphans.length} the site has already sold</span></summary>
+      <div class="evrules">The site sold these earlier — its exit rule fired. Sell yours too, or tick when you have.</div>
+      ${orphans.map(m => { const px = liveQuotes[m.symbol] || m.entry_price, r = (px / m.entry_price - 1) * 100;
+        return `<div class="evrow"><div class="evtop"><span class="sym">${esc(m.symbol)}</span><span class="sig sell">SITE SOLD</span>
+          <span class="pl ${r >= 0 ? "up" : "down"}">${f2(r)}</span></div>${evalAction(m.strategy, m.symbol, px, false)}</div>`; }).join("")}</details>`;
+  }
+  // keep what the user already ticked/typed across a refresh
+  const keep = {};
+  document.querySelectorAll("#evBody [data-ev]").forEach(cb => { keep[cb.dataset.ev + cb.dataset.k] = cb.checked; });
+  const keepPx = {};
+  document.querySelectorAll("#evBody [data-evpx]").forEach(i => { if(i.dataset.touched) keepPx[i.dataset.evpx] = i.value; });
+  const scroll = $("evBody").scrollTop;
+  $("evBody").innerHTML = html;
+  document.querySelectorAll("#evBody [data-ev]").forEach(cb => { if(keep[cb.dataset.ev + cb.dataset.k]) cb.checked = true; });
+  document.querySelectorAll("#evBody [data-evpx]").forEach(i => { if(keepPx[i.dataset.evpx] != null){ i.value = keepPx[i.dataset.evpx]; i.dataset.touched = 1; } });
+  $("evBody").scrollTop = scroll;
+  evalCount();
+}
+function evalPicked(){
+  return [...document.querySelectorAll("#evBody [data-ev]:checked")].map(cb => {
+    const [key, sym] = cb.dataset.k.split("|");
+    const inp = document.querySelector(`#evBody [data-evpx="${CSS.escape(cb.dataset.k)}"]`);
+    return {kind: cb.dataset.ev, key, sym, px: parseFloat(inp && inp.value)};
   });
 }
+function evalCount(){
+  const n = evalPicked().length;
+  $("evSave").disabled = !n;
+  $("evCount").textContent = n ? `${n} to save` : "Tick what you bought or sold, then save.";
+}
+function evalSave(){
+  const picks = evalPicked();
+  const bad = picks.filter(x => !(x.px > 0));
+  if(bad.length){ $("evCount").textContent = `Add the price for ${bad.map(x => x.sym).join(", ")}.`; return; }
+  const done = [];
+  for(const x of picks){
+    if(x.kind === "buy"){
+      if(!MINE.positions.some(m => m.symbol === x.sym && m.strategy === x.key)){ addMine(x.key, x.sym, x.px); done.push(`bought ${x.sym} @ ${price(x.px)}`); }
+    } else {
+      const m = MINE.positions.find(m => m.symbol === x.sym && m.strategy === x.key);
+      if(m){ const r = (x.px / m.entry_price - 1) * 100; closeMine(m.id, x.px); done.push(`sold ${x.sym} @ ${price(x.px)} (${f1(r)})`); }
+    }
+  }
+  const anyBuy = picks.some(x => x.kind === "buy");
+  EVAL.done = done.length ? `✅ Saved: ${esc(done.join(" · "))}.${!anyBuy ? "" : alertState().on
+    ? " You'll be alerted when to sell what you bought." : " Turn on 🔔 Alerts to be told when to sell."}` : "";
+  render();
+  renderEval();
+  $("evBody").scrollTop = 0;
+}
+function openEval(opts = {}){
+  EVAL = {focus: new Set(opts.syms || []), key: opts.key || null, act: opts.act || null, done: ""};
+  $("evalView").hidden = false; document.body.classList.add("evalopen");
+  $("evBody").innerHTML = "";
+  renderEval();
+  const first = EVAL.key && EVAL.focus.size ? document.getElementById(`ev-${EVAL.key}-${[...EVAL.focus][0]}`) : null;
+  if(first) setTimeout(() => first.scrollIntoView({block: "center"}), 60);
+}
+function closeEval(){ $("evalView").hidden = true; document.body.classList.remove("evalopen"); }
+
 /** Open whatever a tapped notification asked for, then tidy the address. */
 function handleLink(href){
   let u;
   try { u = new URL(href, location.href); } catch(e){ return; }
-  const act = u.searchParams.get("act"), key = u.searchParams.get("s");
-  if(!act || !ORDER.includes(key) || !DATA) return;
+  const act = u.searchParams.get("act"), view = u.searchParams.get("view");
+  let key = u.searchParams.get("s");
+  if((!act && view !== "eval") || !DATA) return;
+  if(!ORDER.includes(key)) key = null;
   const sym = (u.searchParams.get("sym") || "").toUpperCase();
   const syms = (u.searchParams.get("syms") || sym).split(",").map(x => x.trim().toUpperCase()).filter(x => /^[A-Z][A-Z0-9.\-]{0,9}$/.test(x));
-  const px = parseFloat(u.searchParams.get("px")) || null;
-  if(currentTab !== key){ currentTab = key; renderTabs(); render(); }
-  if(act === "bought" && syms.length) openBuyPrompt(key, syms[0], px);
-  else if(act === "batch" && syms.length) openBatchPrompt(key, syms);
-  else if((act === "sold" || act === "soldbatch") && syms.length) openSoldPrompt(key, syms, act === "sold" ? px : null);
-  try { history.replaceState(null, "", location.pathname + "#" + key); } catch(e){}
+  if(key && currentTab !== key){ currentTab = key; renderTabs(); render(); }
+  closeSheet();
+  openEval({key, syms, act});
+  try { history.replaceState(null, "", location.pathname + "#" + (key || currentTab)); } catch(e){}
 }
 if("serviceWorker" in navigator && navigator.serviceWorker.addEventListener){
   navigator.serviceWorker.addEventListener("message", e => {
@@ -1858,6 +2053,16 @@ document.addEventListener("visibilitychange", async ()=>{
 
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 $("btnAlerts").onclick = openAlerts;
+$("btnEval").onclick = () => openEval();
+$("evClose").onclick = closeEval;
+$("evSave").onclick = evalSave;
+$("evBody").addEventListener("change", e => { if(e.target.matches("[data-ev]")) evalCount(); });
+$("evBody").addEventListener("input", e => {
+  if(!e.target.matches("[data-evpx]")) return;
+  e.target.dataset.touched = 1;
+  const cb = document.querySelector(`#evBody [data-k="${CSS.escape(e.target.dataset.evpx)}"]`);
+  if(cb && !cb.checked){ cb.checked = true; evalCount(); }      // typing a price ticks the box
+});
 $("btnProfile").onclick = openProfile;
 $("btnSettings").onclick = openSettings;
 $("sheetX").onclick = closeSheet;

@@ -100,9 +100,14 @@ def quote_all(symbols):
     return out, session
 
 
-def board_rows(board, asof):
+def board_rows(board, asof, metrics=None):
     rows = []
+    qual = [r for r in board if r.get("qualified")]
+    rank = {r["symbol"]: i + 1 for i, r in enumerate(qual)}
     for r in board[:250]:
+        m = (metrics or {}).get(r["symbol"]) or {}
+        r1w = r.get("r5", m.get("r5"))
+        r12m = r.get("r52", m.get("r52w"))
         rows.append({
             "symbol": r["symbol"], "price": round(r["price"], 2) if r.get("price") else None,
             "price_asof": f"{asof} close",
@@ -112,6 +117,11 @@ def board_rows(board, asof):
             "r6m": round(r["r26"], 1) if r.get("r26") is not None else None,
             "range_pos": round(r["pos"] * 100) if r.get("pos") is not None else None,
             "vol": round(r["vol"], 0) if r.get("vol") is not None else None,
+            # the evaluation page's technical view: every number a rule looks at
+            "r1w": round(r1w, 1) if r1w is not None else None,
+            "r12m": round(r12m, 1) if r12m is not None else None,
+            "hi52": m.get("hi52"), "lo52": m.get("lo52"),
+            "score": r.get("score"), "rank": rank.get(r["symbol"]), "of": len(qual),
         })
     return rows
 
@@ -189,6 +199,13 @@ def run_research():
               "benched": sorted(today_bl)}
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+    def dt_metrics(s):
+        m = metrics.get(s) or {}
+        pos = adv._range_pos(quotes.get(s), m.get("lo52"), m.get("hi52"))
+        rnd = lambda v, n=1: round(v, n) if isinstance(v, (int, float)) else None
+        return {"r3m": rnd(m.get("r13w")), "r6m": rnd(m.get("r26w")), "r1w": rnd(m.get("r5")),
+                "r12m": rnd(m.get("r52w")), "range_pos": round(pos * 100) if pos is not None else None,
+                "vol": rnd(m.get("vol"), 0), "hi52": m.get("hi52"), "lo52": m.get("lo52")}
     dt_rows = [{"symbol": s, "price": quotes.get(s) and round(quotes[s], 2), "price_asof": f"{session} close",
                 "qualified": False, "buy": False, "held": False,
                 "reason": "benched after repeated losses" if s in today_bl else
@@ -196,7 +213,7 @@ def run_research():
                            "waiting for it to jump 2–8% in the morning"),
                 "needs": "needs to be up 2–8% on the day and still above its opening price, before 11:30 in the "
                          "morning New York time", "news": news.get(s),
-                "r3m": None, "r6m": None, "range_pos": None, "vol": None} for s in adv.DAYTRADE_WATCHLIST]
+                **dt_metrics(s)} for s in adv.DAYTRADE_WATCHLIST]
     lt_rows = [{"symbol": s, "price": quotes.get(s) and round(quotes[s], 2), "price_asof": f"{session} close",
                 "qualified": True, "buy": False, "held": True,
                 "reason": f"{role} · target {w * 100:.0f}% of the pot, rebalanced automatically",
@@ -205,9 +222,9 @@ def run_research():
     note_all = ("One share of every stock that passes every test is bought at the next market check — "
                 "there is no slot limit, so every recommendation is scored in the public record.")
     boards = {
-        "aggressive": {"rows": board_rows(board_agg, session), "basis": "metrics",
+        "aggressive": {"rows": board_rows(board_agg, session, metrics), "basis": "metrics",
                        "note": f"Buying is paused — {regime_note}." if regime_note else note_all},
-        "growth": {"rows": board_rows(board_gro, session), "basis": "metrics", "note": note_all},
+        "growth": {"rows": board_rows(board_gro, session, metrics), "basis": "metrics", "note": note_all},
         "daytrade": {"rows": dt_rows, "basis": "intraday gaps",
                      "note": ("Every stock here says buy or don't, live, from its own price. It is a buy when it is "
                               "up between 2% and 8% today and still above its opening price, before 11:30 in the "
@@ -222,7 +239,9 @@ def run_research():
                                          "blacklist": sorted(today_bl)},
             "tuning": tuning}
     adv.save_json(CORE_PATH, core)
-    adv.save_json(PICKS_PATH, {**core, "boards": boards}, compact=True)
+    market = {"spy_range_pos": round(spy_pos * 100) if spy_pos is not None else None, "risk_on": risk_on,
+              "spy_r3m": spy.get("r13w"), "spy_r1w": spy.get("r5"), "session": session}
+    adv.save_json(PICKS_PATH, {**core, "boards": boards, "market": market}, compact=True)
     n_ag, n_gr = len(buys["aggressive"]), len(buys["growth"])
     print(f"Picks: Fast Mover {n_ag} buys · Steady Climber {n_gr} buys · "
           f"{len(exits['growth']) + len(exits['aggressive'])} exit flags · {len(veto)} day-trade vetoes")

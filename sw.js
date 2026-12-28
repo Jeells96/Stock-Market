@@ -13,7 +13,7 @@
  *      it?" (or "did you sell it?"). An already-open app gets the link by
  *      message — no reload; a closed one is launched with it.
  */
-const CACHE = "adviser-shell-v3";
+const CACHE = "adviser-shell-v4";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png",
                "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -106,7 +106,10 @@ self.addEventListener("message", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   event.waitUntil(updateBadge(-1));
-  const target = new URL(event.notification.data?.url || "./", self.registration.scope).href;
+  // every notification opens the evaluation page (focused on its stocks, if any)
+  const u = new URL(event.notification.data?.url || "./", self.registration.scope);
+  u.searchParams.set("view", "eval");
+  const target = u.href;
   event.waitUntil((async () => {
     const wins = await self.clients.matchAll({type: "window", includeUncontrolled: true});
     for (const w of wins) {
