@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-<title>Jaren's Stock Market Adviser</title>
+<title>Stock Market Adviser</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -323,16 +323,49 @@
   .gatecard svg{width:18px;height:18px;vertical-align:-3px;margin:0 2px;display:inline-block}
   .gnote{font-size:12px;color:var(--gold-dim);line-height:1.5}
   .hdrbtns{flex-wrap:wrap}
-  .evalview{position:fixed;inset:0;z-index:60;background:#060d19;display:flex;flex-direction:column}
-  .evalview[hidden]{display:none}
-  body.evalopen{overflow:hidden}
-  .evhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
-    border-bottom:1px solid var(--line-strong);background:#08111f}
+  .evalview{display:block}
+  .tabs[hidden]{display:none !important}
+  .evhead{display:flex;align-items:baseline;gap:10px;padding:0 2px 10px}
   .evhead b{font-family:'Cormorant Garamond',serif;font-size:21px;color:#fff;margin-right:10px}
   .evhead span{font-size:11px;color:var(--gold-dim);font-family:'JetBrains Mono',monospace}
-  .evbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 24px}
-  .evfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
-    border-top:1px solid var(--line-strong);background:#08111f;font-size:12px;color:var(--cream)}
+  .evbody{padding:0 0 8px}
+  .evfoot{position:sticky;bottom:0;z-index:45;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -16px;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--gold);background:#08111f;font-size:12px;color:var(--cream)}
+  .evfoot[hidden]{display:none}
+  .hdrbtns{position:sticky;top:42px;z-index:46;margin:-12px -16px 14px !important;padding:8px 16px;
+    background:linear-gradient(180deg,#0a1628,#0a1628ee);border-bottom:1px solid var(--line)}
+  .hdrbtns{flex-wrap:nowrap !important}
+  .hdrbtns .hbtn{flex:none}
+  .hbtn.mineb{flex:1 1 auto !important;max-width:240px;border-color:var(--gold);color:var(--gold);font-weight:700}
+  .hbtn.mineb b{display:inline-block;min-width:18px;padding:0 5px;margin-left:3px;border-radius:9px;background:var(--gold);color:#08111f;font-size:11px}
+  .hbtn.mineb.alarm{border-color:#f87171;color:#fecaca;animation:pulse 1.6s infinite}
+  .hbtn.mineb.alarm b{background:#f87171}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,.5)}50%{box-shadow:0 0 0 6px rgba(248,113,113,0)}}
+  .minealarm{display:block;width:100%;text-align:left;font-family:inherit;cursor:pointer;margin:0 0 12px;padding:10px 12px;border-radius:10px;
+    border:1px solid #f87171;background:rgba(127,29,29,.35);color:#fee2e2;font-size:13px}
+  @media (max-width:640px){
+    .hdrbtns{margin:-12px -12px 14px !important;padding:8px 12px}
+    .evfoot{margin:0 -12px;padding-left:12px;padding-right:12px}
+  }
+  .boardsbox{margin-top:18px}
+  .bsubs{padding:0 10px 10px}
+  .bsub{border-top:1px solid var(--line)}
+  .bsub > summary{list-style:none;cursor:pointer;padding:12px 4px;font-family:'Cormorant Garamond',serif;font-size:18px;color:#fff;display:flex;gap:8px;align-items:baseline}
+  .bsub > summary::-webkit-details-marker{display:none}
+  .bsub > summary::after{content:"▾";margin-left:6px;color:var(--gold-dim);font-size:12px}
+  .bsub[open] > summary::after{content:"▴"}
+  .bval{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:12px}
+  .bslot #content{padding-bottom:6px}
+  .mrow{border-top:1px solid var(--line);padding:10px 0}
+  .mrow:first-of-type{border-top:none}
+  .mrow.sell{background:rgba(127,29,29,.22);margin:0 -14px;padding:10px 14px}
+  .mtop{display:flex;align-items:center;gap:8px}
+  .mtop .sym{font-family:'Cormorant Garamond',serif;font-size:21px;color:#fff;font-weight:700;min-width:60px}
+  .mtop .pl{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700}
+  .mline{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cream);margin-top:4px;line-height:1.5}
+  .mline .why{color:#fecaca;font-family:inherit}
+  .msell{display:flex;gap:6px;align-items:center;margin-top:7px;flex-wrap:wrap}
+  .msell input{width:96px;font-family:'JetBrains Mono',monospace;font-size:14px;padding:6px 8px;border-radius:7px;background:#08111f;color:#fff;border:1px solid var(--line-strong)}
   .evfoot .btn2{min-width:110px}
   .evfoot .btn2:disabled{opacity:.4}
   .evmkt{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-bottom:12px}
@@ -399,7 +432,7 @@
   .bigbtn{font-family:inherit;cursor:pointer;font-size:16px;font-weight:700;padding:14px 22px;border-radius:10px;border:none;
     background:var(--gold);color:#08111f;width:100%;margin:6px 0 14px}
   /* ---- header actions + sheets ---- */
-  .hdrbtns{display:flex;gap:8px;justify-content:center;margin:-12px 0 18px;position:relative;z-index:2}
+  .hdrbtns{display:flex;gap:8px;justify-content:center}
   .hbtn{font-family:inherit;cursor:pointer;font-size:12px;padding:7px 14px;border-radius:20px;background:transparent;
     color:var(--cream);border:1px solid var(--line-strong)}
   .hbtn.on{border-color:var(--up);color:var(--up)}
@@ -433,13 +466,6 @@
 <body data-palette="#c026d3,#ea580c,#16a34a,#0284c7">
 
 <div id="gate"><div class="gatecard" id="gateCard"></div></div>
-<div class="evalview" id="evalView" hidden>
-  <div class="evhead"><div><b>📋 Evaluation</b><span id="evClock"></span></div>
-    <button class="hbtn" id="evClose" type="button">✕ Close</button></div>
-  <div class="evbody" id="evBody"></div>
-  <div class="evfoot"><span id="evCount">Tick what you bought or sold, then save.</span>
-    <button class="btn2 save" id="evSave" type="button" disabled>Save</button></div>
-</div>
 <div class="sheet" id="sheet" hidden><div class="sheetcard"><button class="sheetx" id="sheetX" type="button" aria-label="Close">×</button><div id="sheetBody"></div></div></div>
 
 <div class="ticker-bar">
@@ -447,28 +473,42 @@
   <div class="ticker-track" id="tickerTrack"></div>
 </div>
 
-<h1>Jaren's Stock Market Adviser</h1>
+<h1>Stock Market Adviser</h1>
 <p class="statusline" id="statusline">Loading…</p>
-<div class="hdrbtns">
+<div class="hdrbtns" id="hdrbtns">
+  <button class="hbtn mineb" id="btnMine" type="button">📌 My positions <b id="mineCount">0</b></button>
+  <button class="hbtn" id="btnAlerts" type="button" aria-label="Alerts">🔔</button>
+  <button class="hbtn" id="btnSettings" type="button" aria-label="Settings">⚙️</button>
   <button class="hbtn" id="btnProfile" type="button" hidden>👤</button>
-  <button class="hbtn" id="btnEval" type="button">📋 Evaluate</button>
-  <button class="hbtn" id="btnAlerts" type="button">🔔 Alerts</button>
-  <button class="hbtn" id="btnSettings" type="button">⚙️ Settings</button>
 </div>
+<div id="mineAlarm"></div>
 
-<div class="tabs" id="tabs">
+<section class="evalview" id="evalView">
+  <div class="evhead"><b>📋 Evaluation</b><span id="evClock"></span></div>
+  <div class="evbody" id="evBody"><div class="card"><p>Fetching the live portfolio…</p></div></div>
+  <div class="evfoot" id="evFoot" hidden><span id="evCount"></span>
+    <button class="btn2 save" id="evSave" type="button" disabled>Save</button></div>
+</section>
+
+<div class="tabs" id="tabs" hidden>
   <button class="tabbtn" data-tab="daytrade"><span class="icon">⚡</span><span class="name">Day Trader</span><span class="val" id="tabval-daytrade">…</span></button>
   <button class="tabbtn" data-tab="aggressive"><span class="icon">🚀</span><span class="name">Fast Mover</span><span class="val" id="tabval-aggressive">…</span></button>
   <button class="tabbtn" data-tab="growth"><span class="icon">📈</span><span class="name">Steady Climber</span><span class="val" id="tabval-growth">…</span></button>
   <button class="tabbtn" data-tab="longterm"><span class="icon">🏛️</span><span class="name">Nest Egg</span><span class="val" id="tabval-longterm">…</span></button>
 </div>
 
-<p class="combined" id="combined"></p>
 <div id="staleWarn"></div>
 
-<main id="content">
-  <div class="card"><h2>One moment…</h2><p>Fetching the latest report from the machine.</p></div>
-</main>
+<details class="evsec boardsbox" id="boardsBox">
+  <summary><h3>📊 Boards &amp; record</h3><span class="gnote" id="combined"></span></summary>
+  <div class="bsubs">
+    <details class="bsub" data-board="daytrade"><summary>⚡ Day Trader <span class="bval" id="bval-daytrade"></span></summary><div class="bslot"></div></details>
+    <details class="bsub" data-board="aggressive"><summary>🚀 Fast Mover <span class="bval" id="bval-aggressive"></span></summary><div class="bslot"></div></details>
+    <details class="bsub" data-board="growth"><summary>📈 Steady Climber <span class="bval" id="bval-growth"></span></summary><div class="bslot"></div></details>
+    <details class="bsub" data-board="longterm"><summary>🏛️ Nest Egg <span class="bval" id="bval-longterm"></span></summary><div class="bslot"></div></details>
+  </div>
+</details>
+<div id="contentHome" hidden><main id="content"></main></div>
 
 
 <script>
@@ -576,7 +616,7 @@ async function loadData(){
     for(const r of b.rows || []){ r.needs = toPT(r.needs); r.reason = toPT(r.reason); }
   }
   DATA = d;
-  if(!$("evalView").hidden) renderEval();      // keep an open evaluation page current
+  renderEval();
   return true;
 }
 
@@ -623,8 +663,21 @@ function closeMine(id, px){
     pnl_pct: p.entry_price ? +((px / p.entry_price - 1) * 100).toFixed(2) : 0});
   saveMine();
 }
+/** Best price we have: this browser's live quote, else the engine's latest mark. */
+function symPrice(sym){
+  if(liveQuotes[sym] != null) return liveQuotes[sym];
+  for(const k of ORDER){
+    const hit = (DATA?.strategies?.[k]?.positions || []).find(x => x.symbol === sym);
+    if(hit && hit.current_price) return hit.current_price;
+  }
+  for(const k of ORDER){
+    const r = (DATA?.strategies?.[k]?.board?.rows || []).find(x => x.symbol === sym);
+    if(r && r.price) return r.price;
+  }
+  return null;
+}
 function mineStatus(p){
-  const px = liveQuotes[p.symbol];
+  const px = symPrice(p.symbol);
   const today = new Date().toISOString().slice(0,10);
   if(px != null){
     if(p.stop_price && px <= p.stop_price) return {sell: true, why: `it has fallen to your protection point (${price(p.stop_price)})`};
@@ -658,6 +711,10 @@ function rebuildPump(){
   const set = [];
   const push = s => { if(s && !set.includes(s)) set.push(s); };
   MINE.positions.forEach(p => push(p.symbol));
+  push("SPY");
+  document.querySelectorAll("#evBody details.evsec[open] details.evrow[data-row]").forEach(d => {
+    const [a, b, c] = d.dataset.row.split("|"); push(a === "sold" ? c : b);
+  });
   document.querySelectorAll("#content [data-live-px],#content [data-hold-pnl],#content [data-live-gap]")
     .forEach(el => push(el.getAttribute("data-live-px") || el.getAttribute("data-hold-pnl")
                         || el.getAttribute("data-live-gap")));
@@ -666,7 +723,16 @@ function rebuildPump(){
 function noteQuote(sym, px, chg, open){
   quoteInfo[sym] = {px, chg, t: new Date(), o: open};
   liveQuotes[sym] = px;
+  evalDirty = true;
 }
+let evalDirty = false;
+// live prices repaint the evaluation page every few seconds — never while you type
+setInterval(() => {
+  if(!evalDirty || !DATA) return;
+  const a = document.activeElement;
+  if(a && a.closest && a.closest("#evBody, #sheet") && a.matches("input")) return;
+  evalDirty = false; renderEval(); paintMine();
+}, 6000);
 /* THE day-trade decision, in one place. The page and the engine run the same
    three tests on the same single quote — up 2–8% on the day, still above the
    opening price, inside the morning window — so a green card here is a stock
@@ -811,18 +877,19 @@ function renderTabs(){
       c.title = "Currently in the lead";
       btn.appendChild(c);
     }
-    const el = $("tabval-"+key);
+    const el = $("tabval-"+key), bv = $("bval-"+key);
     if(el && DATA?.strategies[key]){
       const eq = liveEquity(key);
       const pct = startCap ? (eq/startCap-1)*100 : 0;
       const flat = Math.abs(pct) < 0.05;   // what rounds to 0.0% shows as flat, never "−0.0% ▼"
       el.textContent = flat ? "0.0%" : `${pct>0?"+":""}${pct.toFixed(1)}%${pct>0?" ▲":" ▼"}`;
       el.style.color = flat ? "" : (pct>0 ? "var(--up)" : "var(--down)");
+      if(bv){ bv.textContent = el.textContent; bv.style.color = el.style.color; }
     }
   });
   if(n){
     const pctAll = (total/(n*startCap)-1)*100;
-    $("combined").innerHTML = `All four together: ${pctWords(pctAll)}`;
+    $("combined").innerHTML = `all four ${pctWords(pctAll)}`;
   }
   // stale-feed warning: the machine reports every market day; silence means trouble
   const days = DATA && DATA.inception_date ? Math.floor((Date.now() - new Date(DATA.as_of_date + "T21:00:00Z").getTime()) / 86400000) : 0;
@@ -859,11 +926,16 @@ function todayCalls(key){
   return items;
 }
 
-function render(){
+function updateStatus(){
   if(!DATA) return;
-  const key = currentTab, s = DATA.strategies[key], meta = STRATS[key];
   $("statusline").textContent = marketStatus() + (DATA._archived ? "  ·  Engine unreachable — showing the archived copy" :
     (DATA.inception_date ? "  ·  Trading live since " + fmtDate(DATA.inception_date) : "  ·  Trading starts at the next market open"));
+}
+function render(){
+  if(!DATA) return;
+  updateStatus(); paintMine();
+  if(!document.querySelector(".bsub[open]")){ return; }      // the board is collapsed: nothing to draw
+  const key = currentTab, s = DATA.strategies[key], meta = STRATS[key];
   if(!s){ $("content").innerHTML = `<div class="card"><p>This strategy starts with the next market day.</p></div>`; return; }
   const startCap = DATA.starting_capital || START_CAP_FALLBACK;
   const eq = liveEquity(key);
@@ -1188,7 +1260,7 @@ function render(){
     if(f.id && f.style.display !== "none")
       savedForms[f.id] = Array.from(f.querySelectorAll("input")).map(inp => inp.value);
   });
-  $("content").innerHTML = alarmHtml + mineHtml + boardHtml + holdingsHtml + callsHtml + proofHtml + proHtml;
+  $("content").innerHTML = boardHtml + callsHtml + proofHtml + proHtml;
   Object.entries(savedForms).forEach(([id, vals]) => {
     const f = $(id);
     if(!f) return;
@@ -1490,7 +1562,7 @@ function renderGate(){
         (or <b>⋮ → Cast, save and share → Install page as app</b>).</li><li>Open <b>Adviser</b> from your apps.</li></ol>`;
   }
   $("gateCard").innerHTML = `<img src="apple-touch-icon.png" alt="">
-    <h1>Jaren's Stock Market Adviser</h1>
+    <h1>Stock Market Adviser</h1>
     <p class="lead">This adviser runs as an app on your home screen — that's how it can tap you on the shoulder the
     moment it's time to buy or sell.</p>${body}`;
   const btn = $("installBtn");
@@ -1616,7 +1688,7 @@ function renderSignIn(onDone){
 }
 function openProfile(){
   const p = getProfile(); if(!p) return;
-  openSheet(`<h2>👤 ${esc(p.first)} ${esc(p.last)}</h2>
+  openSheet(`<h2>👤 Profile</h2>
     <p>You're signed in. The ${MINE.positions.length} stock${MINE.positions.length === 1 ? "" : "s"} you track, your finished
     trades and your alert choices are saved to this profile. Sign in with the same name on another device to see them there.</p>
     <p class="gnote">Alerts about your stocks go only to devices signed in as you.</p>
@@ -1663,8 +1735,8 @@ async function syncPositions(){
 }
 function paintHeaderButtons(){
   const pb = $("btnProfile"), pr = getProfile();
-  if(pb){ pb.hidden = !pr; if(pr) pb.textContent = "👤 " + pr.first; }
-  const b = $("btnAlerts"); if(b){ const on = alertState().on; b.textContent = on ? "🔔 Alerts on" : "🔔 Alerts"; b.classList.toggle("on", !!on); }
+  if(pb){ pb.hidden = !pr; pb.textContent = "👤"; pb.title = "Profile"; }
+  const b = $("btnAlerts"); if(b){ const on = alertState().on; b.textContent = on ? "🔔" : "🔕"; b.title = on ? "Alerts on" : "Alerts off"; b.classList.toggle("on", !!on); }
 }
 
 /* ---------- sheets: Alerts and Settings ---------- */
@@ -1689,7 +1761,7 @@ function openAlerts(){
       ${st.on ? `<button class="btn2 cancel" id="alertsTest" type="button">Send a test</button>
                  <button class="btn2 sold" id="alertsOff" type="button">Turn off</button>` : ""}
     </div>
-    <div class="sstatus ${blocked ? "err" : ""}" id="sheetStatus">${blocked ? "Notifications are blocked — turn them on in Settings → Notifications → Adviser." : (st.on ? `Alerts are on for this device${getProfile() ? ", for " + esc(getProfile().first) : ""}.` : "")}</div>`,
+    <div class="sstatus ${blocked ? "err" : ""}" id="sheetStatus">${blocked ? "Notifications are blocked — turn them on in Settings → Notifications → Adviser." : (st.on ? "Alerts are on for this device." : "")}</div>`,
   () => {
     const read = () => ({mine: $("prefMine").checked, daytrade: $("prefDay").checked, daily: $("prefDaily").checked});
     $("alertsOn").onclick = async () => {
@@ -1795,6 +1867,51 @@ function planText(key, px){
 function alertsHint(){
   return alertState().on ? "" : `<p class="gnote">Turn on <b>🔔 Alerts</b> to get a notification when it's time to sell.</p>`;
 }
+/* ---------- My positions: pinned under the ticker, one tap from anywhere ---------- */
+function mineAlarms(){ return MINE.positions.map(p => ({p, st: mineStatus(p)})).filter(x => x.st.sell); }
+function paintMine(){
+  const n = MINE.positions.length, al = mineAlarms();
+  $("mineCount").textContent = n;
+  $("btnMine").classList.toggle("alarm", al.length > 0);
+  $("mineAlarm").innerHTML = al.length
+    ? `<button class="minealarm" id="mineAlarmBtn" type="button">⚠ <b>Time to sell:</b> ${al.map(x => esc(x.p.symbol)).join(", ")} — ${esc(al[0].st.why)}${al.length > 1 ? " (and more)" : ""}. Tap to see.</button>`
+    : "";
+  if($("mineAlarmBtn")) $("mineAlarmBtn").onclick = openMine;
+  if(!$("sheet").hidden && $("sheetBody").querySelector("#mineSheet") && !(document.activeElement && document.activeElement.matches("#sheetBody input"))) openMine();
+}
+function openMine(){
+  const rows = MINE.positions.slice().sort((a, b) => (mineStatus(b).sell ? 1 : 0) - (mineStatus(a).sell ? 1 : 0)).map(p => {
+    const st = mineStatus(p), px = symPrice(p.symbol);
+    const pl = px ? (px / p.entry_price - 1) * 100 : null;
+    const site = (DATA?.strategies?.[p.strategy]?.positions || []).some(x => x.symbol === p.symbol);
+    return `<div class="mrow ${st.sell ? "sell" : ""}">
+      <div class="mtop"><span class="sym">${esc(p.symbol)}</span><span class="gnote">${STRATS[p.strategy]?.icon || ""} ${esc(stratName(p.strategy))}</span>
+        <span class="pl ${pl == null ? "" : pl >= 0 ? "up" : "down"}">${pl == null ? "—" : f2(pl)}</span></div>
+      <div class="mline">bought ${fmtDate(p.entry_date)} @ ${price(p.entry_price)} · now ${px ? price(px) : "—"}<br>
+        ${p.target_price ? `target ${price(p.target_price)}` : ""}${p.stop_price ? ` · stop ${price(p.stop_price)}` : ""}${p.deadline ? ` · by ${fmtDate(p.deadline)}` : ""}${site ? "" : " · <b>site already sold</b>"}
+        ${st.sell ? `<br><span class="why">⚠ Sell: ${esc(st.why)}</span>` : ""}</div>
+      <div class="msell"><input type="number" step="0.01" inputmode="decimal" id="ms-${esc(p.id)}" value="${px ? px.toFixed(2) : ""}" placeholder="price">
+        <button class="btn2 sold" data-msell="${esc(p.id)}" type="button">I sold at this price</button>
+        <button class="btn2 ghost" data-mdel="${esc(p.id)}" type="button">Remove</button></div></div>`;
+  }).join("");
+  const done = MINE.closed.slice(-10).reverse();
+  openSheet(`<div id="mineSheet"><h2>📌 My positions</h2>
+    ${rows || `<p class="gnote">Nothing yet. On the Evaluation page, tick <b>I bought at</b> on any stock and save — it shows up here with its sell points.</p>`}
+    ${done.length ? `<p class="gnote" style="margin-top:14px">Finished: ${done.map(c => `${esc(c.symbol)} <span class="${c.pnl_pct >= 0 ? "up" : "down"}">${f1(c.pnl_pct)}</span>`).join(" · ")}</p>` : ""}
+    <div class="sstatus" id="sheetStatus"></div></div>`,
+  () => {
+    document.querySelectorAll("#sheetBody [data-msell]").forEach(b => b.onclick = () => {
+      const v = parseFloat($("ms-" + b.dataset.msell).value);
+      if(!(v > 0)){ sheetStatus("Enter the price you sold at.", "err"); return; }
+      closeMine(b.dataset.msell, v); render(); renderEval(); openMine();
+    });
+    document.querySelectorAll("#sheetBody [data-mdel]").forEach(b => b.onclick = () => {
+      const i = MINE.positions.findIndex(x => x.id === b.dataset.mdel);
+      if(i >= 0){ MINE.positions.splice(i, 1); saveMine(); render(); renderEval(); openMine(); }
+    });
+  });
+}
+
 /* ---------- the evaluation page ----------
  * Every notification opens this. A technical sheet of everything the site
  * holds: entry, last, P/L, distance to target and stop, the breakeven lock,
@@ -1994,7 +2111,7 @@ function renderEval(){
   if(orphans.length){
     html += `<details class="evsec" data-row="sec|yours" ${EVAL.expanded.has("sec|yours") ? "open" : ""}><summary><h3>👤 Yours only</h3><span>${orphans.length} the site has already sold</span></summary>
       <div class="evrules" style="font-family:inherit">The site sold these earlier — its exit rule fired. Sell yours too, or tick when you have.</div>
-      ${orphans.map(m => { const px = liveQuotes[m.symbol] || m.entry_price, r = (px / m.entry_price - 1) * 100;
+      ${orphans.map(m => { const px = symPrice(m.symbol) || m.entry_price, r = (px / m.entry_price - 1) * 100;
         return `<div class="evrow"><div class="evtop"><span class="sym">${esc(m.symbol)}</span><span class="sig sell">SITE SOLD</span>
           <span class="pl ${r >= 0 ? "up" : "down"}">${f2(r)}</span></div>${evalAction(m.strategy, m.symbol, px, false)}</div>`; }).join("")}</details>`;
   }
@@ -2003,11 +2120,12 @@ function renderEval(){
   document.querySelectorAll("#evBody [data-ev]").forEach(cb => { keep[cb.dataset.ev + cb.dataset.k] = cb.checked; });
   const keepPx = {};
   document.querySelectorAll("#evBody [data-evpx]").forEach(i => { if(i.dataset.touched) keepPx[i.dataset.evpx] = i.value; });
-  const scroll = $("evBody").scrollTop;
+  const scroll = 0;
   $("evBody").innerHTML = html;
+
   document.querySelectorAll("#evBody [data-ev]").forEach(cb => { if(keep[cb.dataset.ev + cb.dataset.k]) cb.checked = true; });
   document.querySelectorAll("#evBody [data-evpx]").forEach(i => { if(keepPx[i.dataset.evpx] != null){ i.value = keepPx[i.dataset.evpx]; i.dataset.touched = 1; } });
-  $("evBody").scrollTop = scroll;
+
   evalCount();
 }
 function evalPicked(){
@@ -2020,6 +2138,7 @@ function evalPicked(){
 function evalCount(){
   const n = evalPicked().length;
   $("evSave").disabled = !n;
+  $("evFoot").hidden = !n && !/Add the price/.test($("evCount").textContent);      // only there once you tick something
   $("evCount").textContent = n ? `${n} to save` : "Tick what you bought or sold, then save.";
 }
 function evalSave(){
@@ -2040,14 +2159,20 @@ function evalSave(){
     ? " You'll be alerted when to sell what you bought." : " Turn on 🔔 Alerts to be told when to sell."}` : "";
   render();
   renderEval();
-  $("evBody").scrollTop = 0;
+  $("evalView").scrollIntoView({block: "start"});
 }
+/** Fresh evaluation: everything collapsed, however it was left. */
 function openEval(opts = {}){
   EVAL = {focus: new Set(opts.syms || []), key: opts.key || null, act: opts.act || null, done: "", expanded: new Set()};
-  $("evalView").hidden = false; document.body.classList.add("evalopen");
   $("evBody").innerHTML = "";
-  renderEval();                       // everything starts collapsed, however it was left
-  $("evBody").scrollTop = 0;
+  collapseBoards();
+  renderEval();
+  window.scrollTo({top: 0});
+}
+function collapseBoards(){
+  $("boardsBox").open = false;
+  document.querySelectorAll(".bsub").forEach(d => d.open = false);
+  $("contentHome").appendChild($("content"));
 }
 /** The alert banner's "Show it": open that strategy and stock, scroll to it. */
 function evalShowFocus(){
@@ -2061,9 +2186,10 @@ function evalShowFocus(){
   }
   if(first) setTimeout(() => first.scrollIntoView({block: "center", behavior: "smooth"}), 30);
 }
-function closeEval(){ $("evalView").hidden = true; document.body.classList.remove("evalopen"); }
+
 
 /** Open whatever a tapped notification asked for, then tidy the address. */
+let lastLinkAt = 0;
 function handleLink(href){
   let u;
   try { u = new URL(href, location.href); } catch(e){ return; }
@@ -2073,10 +2199,10 @@ function handleLink(href){
   if(!ORDER.includes(key)) key = null;
   const sym = (u.searchParams.get("sym") || "").toUpperCase();
   const syms = (u.searchParams.get("syms") || sym).split(",").map(x => x.trim().toUpperCase()).filter(x => /^[A-Z][A-Z0-9.\-]{0,9}$/.test(x));
-  if(key && currentTab !== key){ currentTab = key; renderTabs(); render(); }
   closeSheet();
+  lastLinkAt = Date.now();
   openEval({key, syms, act});
-  try { history.replaceState(null, "", location.pathname + "#" + (key || currentTab)); } catch(e){}
+  try { history.replaceState(null, "", location.pathname); } catch(e){}
 }
 if("serviceWorker" in navigator && navigator.serviceWorker.addEventListener){
   navigator.serviceWorker.addEventListener("message", e => {
@@ -2116,6 +2242,8 @@ if(isStandalone()) clearBadge();
 document.addEventListener("visibilitychange", async ()=>{
   if(document.visibilityState === "visible" && isStandalone()) clearBadge();
   if(document.visibilityState === "visible" && DATA){
+    // back in the app: everything collapsed again — unless a tapped notification just opened something
+    setTimeout(() => { if(Date.now() - lastLinkAt > 1500 && $("sheet").hidden) openEval(); }, 400);
     await refreshProfile();
     if(await loadData()){ renderTabs(); render(); }
   }
@@ -2123,8 +2251,16 @@ document.addEventListener("visibilitychange", async ()=>{
 
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 $("btnAlerts").onclick = openAlerts;
-$("btnEval").onclick = () => openEval();
-$("evClose").onclick = closeEval;
+$("btnMine").onclick = openMine;
+// the board at the bottom: one strategy open at a time; opening one draws it there
+document.querySelectorAll(".bsub").forEach(d => d.addEventListener("toggle", () => {
+  if(d.open){
+    document.querySelectorAll(".bsub").forEach(o => { if(o !== d) o.open = false; });
+    currentTab = d.dataset.board; boardExpanded = false;
+    d.querySelector(".bslot").appendChild($("content"));
+    render();
+  } else if(!document.querySelector(".bsub[open]")) $("contentHome").appendChild($("content"));
+}));
 $("evBody").addEventListener("click", e => { if(e.target.id === "evShow") evalShowFocus(); });
 $("evSave").onclick = evalSave;
 $("evBody").addEventListener("change", e => { if(e.target.matches("[data-ev]")) evalCount(); });
@@ -2150,7 +2286,7 @@ $("sheet").addEventListener("click", e => { if(e.target === $("sheet")) closeShe
   paintHeaderButtons();
   const changed = await refreshProfile();
   if(await loadData()){
-    renderTabs(); render();
+    renderTabs(); render(); openEval();
     handleLink(location.href);          // launched by tapping a notification
     buildTicker();
     quotePump();

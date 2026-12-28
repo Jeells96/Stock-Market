@@ -399,7 +399,7 @@ await check("profiles: first + last name sign-in, same profile whatever the spel
   assert.ok(!(await (await handle(new Request("https://w/state"), env, net(st))).text()).includes("Ells"), "names never in public state");
 });
 
-await check("notifications are addressed by first name", async () => {
+await check("personalize() helper still formats (unused: notifications carry no name)", async () => {
   assert.equal(personalize({title: "🔴 Sell your NVDA"}, "Jaren").title, "🔴 Jaren, sell your NVDA");
   assert.equal(personalize({title: "🟢 Suggested buy: NVDA"}, "Jaren").title, "🟢 Jaren, suggested buy: NVDA");
   assert.equal(personalize({title: "🔔 Alerts are on"}, null).title, "🔔 Alerts are on");

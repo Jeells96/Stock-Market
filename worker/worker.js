@@ -207,7 +207,8 @@ function vapidFrom(env) {
 async function deliver(env, sub, message, vapid, report, fetchImpl) {
   if (report.pushes >= PUSH_BUDGET) return null;
   report.pushes++;
-  const r = await sendPush(sub.rec, personalize(message, sub.rec.first), vapid, {fetchImpl});
+  // targeted to you, but never addressed by name
+  const r = await sendPush(sub.rec, message, vapid, {fetchImpl});
   if (r.gone) { await dropSub(env, sub.id); report.removed++; }
   else if (!r.ok) report.failed = (report.failed || 0) + 1;
   return r;
