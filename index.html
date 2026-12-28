@@ -360,9 +360,17 @@
   .evrulesbox[open] > summary::before{content:"▾ "}
   .evrulesbox .evrules{padding:6px 0 2px}
   .evrow.focus{background:rgba(201,168,92,.10);box-shadow:inset 3px 0 0 var(--gold)}
-  .evtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .evtop .sym{font-family:'Cormorant Garamond',serif;font-size:22px;color:#fff;font-weight:700}
-  .evtop .pl{margin-left:auto;margin-right:6px;font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700}
+  .evtop{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
+  .evtop .sym{font-family:'Cormorant Garamond',serif;font-size:21px;color:#fff;font-weight:700;flex:none;min-width:64px}
+  .evtop .pl{margin-left:auto;margin-right:2px;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;flex:none}
+  .evtop .sig{flex:none}
+  .evtop .evchev{flex:none}
+  .evmeta{display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden;line-height:1.25;
+    font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--cream)}
+  .evmeta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .evmeta span + span{color:var(--gold-dim)}
+  .owndot{color:var(--gold);font-size:10px;vertical-align:super;margin-left:2px}
+  .evalert .hbtn{margin-left:6px;padding:4px 10px;font-size:11px}
   .sig{font-size:10px;font-weight:700;letter-spacing:.06em;padding:3px 7px;border-radius:5px;font-family:'JetBrains Mono',monospace}
   .sig.hold{background:#1e293b;color:#cbd5e1}.sig.new{background:#14532d;color:#86efac}
   .sig.sell{background:#7f1d1d;color:#fecaca}.sig.warn{background:#713f12;color:#fde68a}.sig.good{background:#064e3b;color:#6ee7b7}
@@ -1800,6 +1808,17 @@ function boardRow(key, sym){ return (DATA?.strategies?.[key]?.board?.rows || [])
 function nyDate(){ return nyToday(); }
 function daysBetween(a, b){ return Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000); }
 
+/** "09:35" NY on today → "6:35a"; another day → "12/26 6:35a" (Pacific). */
+function ptShort(date, hhmm){
+  const t = hhmm ? ptTime(hhmm).replace(/:00 /, " ").replace(" AM", "a").replace(" PM", "p") : "";
+  const d = date && date !== nyDate() ? `${+date.slice(5, 7)}/${+date.slice(8, 10)}` : "";
+  return [d, t].filter(Boolean).join(" ") || "—";
+}
+function rowMeta(top, bottom){
+  return `<span class="evmeta"><span>${top}</span><span>${bottom}</span></span>`;
+}
+const SHORT = {"SELL · STOP HIT": "STOP HIT", "SELL · TARGET HIT": "TGT HIT", "SELL SIGNAL": "SELL", "SELL · TIME EXIT": "TIME UP",
+               "NEAR TARGET": "NEAR TGT", "NEW BUY": "NEW"};
 /** What the rules say about one open position right now. */
 function evalSignal(key, p, px, R){
   const exitFlag = DATA?.exits?.[key]?.[p.symbol];
@@ -1900,7 +1919,7 @@ function evalRulesLine(key, R){
 function renderEval(){
   if(!DATA) return;
   // remember which stocks you opened, so a live refresh never snaps them shut
-  document.querySelectorAll("#evBody details.evrow").forEach(d => { d.open ? EVAL.expanded.add(d.dataset.row) : EVAL.expanded.delete(d.dataset.row); });
+  document.querySelectorAll("#evBody details[data-row]").forEach(d => { d.open ? EVAL.expanded.add(d.dataset.row) : EVAL.expanded.delete(d.dataset.row); });
   const today = nyDate(), c = etClock();
   $("evClock").textContent = ptNow() + " PT";
   const spy = quoteInfo.SPY, mk = DATA.market || {};
@@ -1909,13 +1928,13 @@ function renderEval(){
   html += `<div class="evmkt">
     <div>MARKET<b>${open ? "OPEN" : "CLOSED"}</b></div>
     <div>SPY DAY<b class="${(spy?.chg || 0) >= 0 ? "up" : "down"}">${f2(spy?.chg)}</b></div>
-    <div>SPY 52W POS<b>${mk.spy_range_pos != null ? `${mk.spy_range_pos}% · ${mk.risk_on === false ? "RISK-OFF" : "RISK-ON"}` : "—"}</b></div>
+    <div>SPY 52W POS<b>${mk.spy_range_pos != null ? `${mk.spy_range_pos}% · ${mk.risk_on === false ? "RISK\u2011OFF" : "RISK\u2011ON"}` : "—"}</b></div>
     <div>RESEARCH<b>${esc(DATA.research_session || "—")}</b></div>
     <div>ENGINE<b>every ${DATA.settings?.interval_min || 5} min</b></div>
   </div>`;
   if(EVAL.focus.size){
     const what = EVAL.act === "sold" || EVAL.act === "soldbatch" ? "sold" : EVAL.act ? "bought" : "flagged";
-    html += `<div class="evalert">🔔 This alert: <b>${esc(stratName(EVAL.key))}</b> ${what} <b>${esc([...EVAL.focus].join(", "))}</b> — highlighted below.</div>`;
+    html += `<div class="evalert">🔔 This alert: <b>${esc(stratName(EVAL.key))}</b> ${what} <b>${esc([...EVAL.focus].join(", "))}</b> — highlighted below. <button class="hbtn" id="evShow" type="button">Show it</button></div>`;
   }
   for(const key of ORDER){
     const st = DATA.strategies[key]; if(!st) continue;
@@ -1935,12 +1954,15 @@ function renderEval(){
         const eq = st.equity || 1, w = (px * (p.shares || 1)) / eq * 100, tgt = ((R.allocation || {})[p.symbol] || 0) * 100;
         extra = `<div class="chips">${chip(Math.abs(w - tgt) <= (R.drift || .05) * 100, `weight ${w.toFixed(1)}% vs ${tgt.toFixed(0)}% (${f1(w - tgt).replace("%", "pt")})`)}</div>`;
       }
-      const open = focus || EVAL.expanded.has(`${key}|${p.symbol}`);
+      const open = EVAL.expanded.has(`${key}|${p.symbol}`);
+      const owned = MINE.positions.some(m => m.symbol === p.symbol && m.strategy === key);
+      const tag = sg ? (SHORT[sg.tag] || (sg.tag.startsWith("SELLS BY") ? "SELL " + ptShort(null, R.flat_at || "15:50") : sg.tag)) : "";
       return `<details class="evrow${focus ? " focus" : ""}" id="ev-${key}-${esc(p.symbol)}" data-row="${key}|${esc(p.symbol)}" ${open ? "open" : ""}>
-        <summary class="evtop"><span class="sym">${esc(p.symbol)}</span>
-          ${sg ? `<span class="sig ${sg.cls}">${sg.tag}</span>` : ""}
-          ${MINE.positions.some(m => m.symbol === p.symbol && m.strategy === key) ? `<span class="sig mine">YOU OWN</span>` : ""}
+        <summary class="evtop"><span class="sym">${esc(p.symbol)}${owned ? `<span class="owndot" title="You own it">●</span>` : ""}</span>
+          ${rowMeta(`${ptShort(p.entry_date, p.entry_time)} · ${price(p.entry_price)}`, p.target_price ? `TGT ${price(p.target_price)}` : "no target")}
+          ${sg ? `<span class="sig ${sg.cls}">${tag}</span>` : ""}
           <span class="pl ${pl >= 0 ? "up" : "down"}">${f2(pl)}</span><span class="evchev">▾</span></summary>
+        ${owned ? `<div class="gnote" style="color:var(--gold)">● You own this one.</div>` : ""}
         ${sg ? `<div class="gnote" style="margin-top:3px">${esc(sg.why)}</div>` : ""}
         ${key === "longterm" ? `<div class="evgrid"><div><i>ENTRY</i>${price(p.entry_price)} · ${fmtDate(p.entry_date)}</div><div><i>LAST</i>${price(px)}</div></div>` : evalLevels(key, p, px, R)}
         ${key === "longterm" ? extra : `<div class="chips">${evalChips(key, p.symbol, R)}</div>`}
@@ -1949,19 +1971,20 @@ function renderEval(){
     }).join("");
     const soldRows = sold.map(t => {
       const focus = EVAL.key === key && EVAL.focus.has(t.symbol);
-      const open = focus || EVAL.expanded.has(`sold|${key}|${t.symbol}`);
-      return `<details class="evrow${focus ? " focus" : ""}" data-row="sold|${key}|${esc(t.symbol)}" ${open ? "open" : ""}>
-        <summary class="evtop"><span class="sym">${esc(t.symbol)}</span><span class="sig sell">SOLD ${esc(ptTime(t.exit_time))}${t.exit_time ? " PT" : ""}</span>
+      const open = EVAL.expanded.has(`sold|${key}|${t.symbol}`);
+      return `<details class="evrow${focus ? " focus" : ""}" id="ev-${key}-${esc(t.symbol)}" data-row="sold|${key}|${esc(t.symbol)}" ${open ? "open" : ""}>
+        <summary class="evtop"><span class="sym">${esc(t.symbol)}</span>
+          ${rowMeta(`${ptShort(t.entry_date, t.entry_time)} · ${price(t.entry_price)}`, `SOLD ${price(t.exit_price)}`)}
+          <span class="sig sell">SOLD ${esc(ptShort(null, t.exit_time))}</span>
           <span class="pl ${t.pnl_pct >= 0 ? "up" : "down"}">${f2(t.pnl_pct)}</span><span class="evchev">▾</span></summary>
         <div class="evgrid"><div><i>ENTRY</i>${price(t.entry_price)} · ${t.entry_time ? esc(ptTime(t.entry_time)) + " PT" : fmtDate(t.entry_date)}</div>
           <div><i>EXIT</i>${price(t.exit_price)}</div><div><i>RULE</i>${esc(t.reason)}</div></div>
         ${evalAction(key, t.symbol, t.exit_price, true)}</details>`;
     }).join("");
     const head = `${pos.length} open${avg != null ? ` · avg ${f1(avg)}` : ""}${sold.length ? ` · ${sold.length} sold today` : ""}`;
-    const openIt = !EVAL.key || EVAL.key === key || window.innerWidth > 700;
-    html += `<details class="evsec" ${openIt ? "open" : ""}><summary><h3>${STRATS[key].icon} ${esc(stratName(key))}</h3>
+    html += `<details class="evsec" data-row="sec|${key}" ${EVAL.expanded.has("sec|" + key) ? "open" : ""}><summary><h3>${STRATS[key].icon} ${esc(stratName(key))}</h3>
       <span class="${avg == null ? "" : avg >= 0 ? "up" : "down"}">${head}</span></summary>
-      <details class="evrulesbox"><summary>Rules</summary><div class="evrules">${evalRulesLine(key, R)}</div></details>
+      <details class="evrulesbox" data-row="rules|${key}" ${EVAL.expanded.has("rules|" + key) ? "open" : ""}><summary>Rules</summary><div class="evrules">${evalRulesLine(key, R)}</div></details>
       ${rows || `<div class="evrow gnote">Nothing open right now.</div>`}${soldRows}</details>`;
   }
   // stocks you track that the site no longer holds
@@ -1969,7 +1992,7 @@ function renderEval(){
   const soldToday = new Set(ORDER.flatMap(k => (DATA.strategies[k]?.recent_trades || []).filter(t => t.exit_date === today).map(t => k + "|" + t.symbol)));
   const orphans = MINE.positions.filter(m => !siteHeld.has(m.strategy + "|" + m.symbol) && !soldToday.has(m.strategy + "|" + m.symbol));
   if(orphans.length){
-    html += `<details class="evsec" open><summary><h3>👤 Yours only</h3><span>${orphans.length} the site has already sold</span></summary>
+    html += `<details class="evsec" data-row="sec|yours" ${EVAL.expanded.has("sec|yours") ? "open" : ""}><summary><h3>👤 Yours only</h3><span>${orphans.length} the site has already sold</span></summary>
       <div class="evrules" style="font-family:inherit">The site sold these earlier — its exit rule fired. Sell yours too, or tick when you have.</div>
       ${orphans.map(m => { const px = liveQuotes[m.symbol] || m.entry_price, r = (px / m.entry_price - 1) * 100;
         return `<div class="evrow"><div class="evtop"><span class="sym">${esc(m.symbol)}</span><span class="sig sell">SITE SOLD</span>
@@ -2023,9 +2046,20 @@ function openEval(opts = {}){
   EVAL = {focus: new Set(opts.syms || []), key: opts.key || null, act: opts.act || null, done: "", expanded: new Set()};
   $("evalView").hidden = false; document.body.classList.add("evalopen");
   $("evBody").innerHTML = "";
-  renderEval();
-  const first = EVAL.key && EVAL.focus.size ? document.getElementById(`ev-${EVAL.key}-${[...EVAL.focus][0]}`) : null;
-  if(first) setTimeout(() => first.scrollIntoView({block: "center"}), 60);
+  renderEval();                       // everything starts collapsed, however it was left
+  $("evBody").scrollTop = 0;
+}
+/** The alert banner's "Show it": open that strategy and stock, scroll to it. */
+function evalShowFocus(){
+  if(!EVAL.key || !EVAL.focus.size) return;
+  const sec = document.querySelector(`#evBody details[data-row="sec|${EVAL.key}"]`);
+  if(sec) sec.open = true;
+  let first = null;
+  for(const sym of EVAL.focus){
+    const row = document.getElementById(`ev-${EVAL.key}-${sym}`);
+    if(row){ row.open = true; first = first || row; }
+  }
+  if(first) setTimeout(() => first.scrollIntoView({block: "center", behavior: "smooth"}), 30);
 }
 function closeEval(){ $("evalView").hidden = true; document.body.classList.remove("evalopen"); }
 
@@ -2091,6 +2125,7 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch
 $("btnAlerts").onclick = openAlerts;
 $("btnEval").onclick = () => openEval();
 $("evClose").onclick = closeEval;
+$("evBody").addEventListener("click", e => { if(e.target.id === "evShow") evalShowFocus(); });
 $("evSave").onclick = evalSave;
 $("evBody").addEventListener("change", e => { if(e.target.matches("[data-ev]")) evalCount(); });
 $("evBody").addEventListener("input", e => {
