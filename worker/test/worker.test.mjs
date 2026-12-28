@@ -3,7 +3,7 @@
 // Run: node worker/test/worker.test.mjs
 import assert from "node:assert/strict";
 import {handle, cronTick, composeSignalMessages, positionAlert, validSubscription, cleanPositions,
-        marketOpen, isDue, SITE} from "../worker.js";
+        marketOpen, isDue, SITE, profileId, personalize} from "../worker.js";
 import {runTick, freshState, buildPayload, rotate, daytradeEntry, unitEquity, fund, START} from "../engine.js";
 import {bytesToB64url} from "../webpush.js";
 
@@ -373,6 +373,76 @@ await check("the machine sells a stock you track → YOU get 'sell yours', other
   assert.ok(Object.values(al).some((m) => m["mine-nvda"] === "model-sell"), "remembered, so you are not told twice");
   st.now = MON("10:05"); await cronTick(env, MON("10:05"), net(st));
   assert.equal(st.pushes.filter((p) => p.url === a.endpoint).length, 0, "no repeat");
+});
+
+await check("profiles: first + last name sign-in, same profile whatever the spelling/case", async () => {
+  assert.equal(profileId("Jaren", "Ells"), "jaren.ells");
+  assert.equal(profileId("  jaren ", "ELLS"), "jaren.ells");
+  assert.equal(profileId("José", "O'Brien"), "jose.obrien");
+  assert.equal(profileId("Jaren", ""), null);
+  const env = await makeEnv(), st = {picks: basePicks(), prices: {...ETFS}, now: MON("08:00")};
+  let r = await handle(post("/profile", {first: "Jaren", last: "Ells"}), env, net(st));
+  let j = await r.json();
+  assert.equal(j.created, true); assert.equal(j.profile.first, "Jaren"); assert.deepEqual(j.profile.positions, []);
+  const writes = env.KV.writes;
+  r = await handle(post("/profile", {first: "jaren", last: "ells"}), env, net(st)); j = await r.json();
+  assert.equal(j.created, false); assert.equal(j.profile.first, "Jaren", "keeps the original spelling");
+  assert.equal(env.KV.writes, writes, "signing in again writes nothing");
+  await handle(post("/profile/save", {first: "Jaren", last: "Ells", positions: [{id: "p1", strategy: "aggressive", symbol: "NVDA", entry_price: 200}],
+                                      closed: [{id: "c1", strategy: "growth", symbol: "KO", entry_price: 60, exit_price: 63, pnl_pct: 5}]}), env, net(st));
+  j = await (await handle(post("/profile", {first: "Jaren", last: "Ells"}), env, net(st))).json();   // another device
+  assert.equal(j.profile.positions[0].symbol, "NVDA"); assert.equal(j.profile.closed[0].symbol, "KO");
+  const w2 = env.KV.writes;
+  await handle(post("/profile/save", {first: "Jaren", last: "Ells", positions: j.profile.positions}), env, net(st));
+  assert.equal(env.KV.writes, w2, "saving unchanged data writes nothing");
+  assert.equal((await handle(post("/profile", {first: "", last: "x"}), env, net(st))).status, 400);
+  assert.ok(!(await (await handle(new Request("https://w/state"), env, net(st))).text()).includes("Ells"), "names never in public state");
+});
+
+await check("notifications are addressed by first name", async () => {
+  assert.equal(personalize({title: "🔴 Sell your NVDA"}, "Jaren").title, "🔴 Jaren, sell your NVDA");
+  assert.equal(personalize({title: "🟢 Suggested buy: NVDA"}, "Jaren").title, "🟢 Jaren, suggested buy: NVDA");
+  assert.equal(personalize({title: "🔔 Alerts are on"}, null).title, "🔔 Alerts are on");
+});
+
+await check("your stock's sell goes to YOUR devices only (both of them), never to another profile", async () => {
+  const env = await makeEnv();
+  const st = {picks: basePicks({buys: {aggressive: [{symbol: "NVDA", thesis: "t"}], growth: []}}), prices: {...ETFS, NVDA: {c: 200}}, now: MON("09:31")};
+  await handle(post("/profile", {first: "Jaren", last: "Ells"}), env, net(st));
+  await handle(post("/profile/save", {first: "Jaren", last: "Ells", prefs: {mine: true, daily: false, daytrade: false},
+    positions: [{id: "mine-nvda", strategy: "aggressive", symbol: "NVDA", entry_price: 199, target_price: 300, stop_price: 100}]}), env, net(st));
+  await handle(post("/profile", {first: "Sam", last: "Lee"}), env, net(st));
+  const phone = await browserSub(), ipad = await browserSub(), sam = await browserSub();
+  const prof = (f, l) => ({first: f, last: l});
+  await handle(post("/subscribe", {subscription: phone, profile: prof("Jaren", "Ells"), prefs: {mine: true, daily: false, daytrade: false}}), env, net(st));
+  await handle(post("/subscribe", {subscription: ipad, profile: prof("jaren", "ells")}), env, net(st));
+  await handle(post("/subscribe", {subscription: sam, profile: prof("Sam", "Lee"), prefs: {mine: true, daily: false, daytrade: false}}), env, net(st));
+  assert.equal((await handle(post("/subscribe", {subscription: await browserSub(), profile: prof("No", "Body")}), env, net(st))).status, 400);
+  await cronTick(env, MON("09:31"), net(st));
+  st.now = MON("09:35"); await cronTick(env, MON("09:35"), net(st));
+  st.pushes = []; st.prices.NVDA = {c: 180}; st.now = MON("10:00");      // the machine's −8% stop trips
+  await cronTick(env, MON("10:00"), net(st));
+  const to = (s) => st.pushes.filter((p) => p.url === s.endpoint).length;
+  assert.equal(to(phone), 1); assert.equal(to(ipad), 1, "both of your devices"); assert.equal(to(sam), 0, "not Sam");
+  const al = JSON.parse(env.KV.m.get("alerted"));
+  assert.equal(al["jaren.ells"]["mine-nvda"], "model-sell", "remembered once, for the person");
+  st.pushes = []; st.now = MON("10:05"); await cronTick(env, MON("10:05"), net(st));
+  assert.equal(st.pushes.length, 0, "no repeat");
+});
+
+await check("a personal message that has to wait in the queue still only reaches its owner", async () => {
+  const env = await makeEnv(), st = {picks: basePicks(), prices: {...ETFS}, now: MON("10:00")};
+  await handle(post("/profile", {first: "Jaren", last: "Ells"}), env, net(st));
+  await handle(post("/profile", {first: "Sam", last: "Lee"}), env, net(st));
+  const me = await browserSub(), sam = await browserSub();
+  await handle(post("/subscribe", {subscription: me, profile: {first: "Jaren", last: "Ells"}, prefs: {mine: true, daily: true, daytrade: true}}), env, net(st));
+  await handle(post("/subscribe", {subscription: sam, profile: {first: "Sam", last: "Lee"}, prefs: {mine: true, daily: true, daytrade: true}}), env, net(st));
+  const state = freshState(); state.inception_date = "2026-12-28"; state.last_snapshot = "2026-12-28";
+  state.outbox = [{owner: "jaren.ells", pos: "p9", strategy: "growth", title: "🔴 Sell your KO", body: "b", tag: "mine-p9", url: SITE}];
+  env.KV.m.set("state", JSON.stringify(state));
+  await cronTick(env, MON("10:00"), net(st));
+  assert.equal(st.pushes.filter((p) => p.url === me.endpoint).length, 1);
+  assert.equal(st.pushes.filter((p) => p.url === sam.endpoint).length, 0, "the old bug: it used to go to everyone");
 });
 
 console.log(fails ? `\n${fails} FAILURES` : "\nALL ENGINE + WORKER TESTS PASSED");

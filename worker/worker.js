@@ -12,9 +12,10 @@
 //         GET  /trades     recent closed trades (the nightly git archive)
 //         GET  /settings   POST /settings {pin, interval_min}
 //         POST /subscribe /unsubscribe /positions /test   (push notifications)
+//         POST /profile {first,last}  /profile/save        (name-only sign-in)
 //         GET  /health     POST /admin/tick /admin/reset   (X-Admin-Key)
 //
-// KV: state · trades · picks_core · settings · pin_lock · subs · alerted
+// KV: state · trades · picks_core · settings · pin_lock · subs · alerted · profiles
 //
 // Account-wide budgets are shared with the owner's other sites, so this worker
 // is deliberately frugal: no KV list operations at all, a write only when a
@@ -37,7 +38,7 @@ const PUSH_HOSTS = [/(^|\.)push\.apple\.com$/, /^fcm\.googleapis\.com$/, /^andro
                     /(^|\.)push\.services\.mozilla\.com$/, /(^|\.)notify\.windows\.com$/];
 const STRATEGIES = ["daytrade", "aggressive", "growth", "longterm"];
 export const INTERVALS = [5, 10, 15, 30, 60];
-const MAX_SUBS = 50, MAX_POSITIONS = 200;
+const MAX_SUBS = 50, MAX_POSITIONS = 200, MAX_PROFILES = 50, MAX_CLOSED = 150;
 // Per run: ≤ 24 quotes + ≤ 3 pushes + 1 picks check — well under the free plan's 50
 // requests; 3 pushes (~1.5 ms CPU each) keep even a busy run near half the 10 ms CPU cap.
 // 24 quotes also leaves the shared Finnhub key (60/min) room for the site's ticker.
@@ -97,9 +98,49 @@ export function cleanPositions(list) {
     out.push({id: String(p.id || p.symbol).slice(0, 80),
               strategy: STRATEGIES.includes(p.strategy) ? p.strategy : "growth",
               symbol: p.symbol, entry_price: num(p.entry_price), target_price: num(p.target_price),
-              stop_price: num(p.stop_price), deadline: day(p.deadline)});
+              stop_price: num(p.stop_price), deadline: day(p.deadline), entry_date: day(p.entry_date)});
   }
   return out;
+}
+
+// ------------------------------------------------------------- profiles
+// Name-only sign-in (no security, by design): first + last name pick the
+// profile. It holds the stocks you track, your finished trades and your alert
+// choices, so every device signed in with your name shares them, and the
+// notifications that concern your stocks go only to your devices.
+
+function cleanName(v) {
+  if (typeof v !== "string") return "";
+  return v.normalize("NFKC").replace(/[^\p{L}\p{M}' .\-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40);
+}
+export function profileId(first, last) {
+  const key = (v) => cleanName(v).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}]/gu, "");
+  const f = key(first), l = key(last);
+  return f && l ? `${f}.${l}` : null;
+}
+function cleanClosed(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const c of list.slice(-MAX_CLOSED)) {
+    if (!c || typeof c.symbol !== "string" || !/^[A-Z][A-Z0-9.\-]{0,9}$/.test(c.symbol)) continue;
+    if (!num(c.entry_price) || !num(c.exit_price)) continue;
+    out.push({id: String(c.id || c.symbol).slice(0, 80), strategy: STRATEGIES.includes(c.strategy) ? c.strategy : "growth",
+              symbol: c.symbol, entry_price: num(c.entry_price), exit_price: num(c.exit_price),
+              entry_date: day(c.entry_date), exit_date: day(c.exit_date),
+              pnl_pct: typeof c.pnl_pct === "number" && isFinite(c.pnl_pct) ? c.pnl_pct : null});
+  }
+  return out;
+}
+async function profilesMap(env) { return (await env.KV.get("profiles", "json")) || {}; }
+function publicProfile(id, p) {
+  return {id, first: p.first, last: p.last, positions: p.positions || [], closed: p.closed || [], prefs: cleanPrefs(p.prefs)};
+}
+/** One personalised line: "🔴 Jaren, sell your NVDA" from "🔴 Sell your NVDA". */
+export function personalize(msg, first) {
+  if (!first || !msg || !msg.title) return msg;
+  const m = msg.title.match(/^(\p{Extended_Pictographic}\uFE0F?\s*)?(.*)$/u);
+  const lead = m[1] || "", rest = m[2] || "";
+  return {...msg, title: `${lead}${first}, ${rest.charAt(0).toLowerCase()}${rest.slice(1)}`};
 }
 
 // ------------------------------------------------------------- settings + PIN
@@ -130,8 +171,25 @@ async function checkPin(env, pin) {
 
 // All subscriptions live in ONE key: one read per run, no list operations.
 async function subsMap(env) { return (await env.KV.get("subs", "json")) || {}; }
+/** Every device, with its owner's profile merged in (positions, prefs, name).
+ *  `owner` is the profile id, or the device id for a device with no profile. */
 async function loadSubs(env) {
-  return Object.entries(await subsMap(env)).map(([id, rec]) => ({id, rec}));
+  const subs = Object.entries(await subsMap(env));
+  const profiles = subs.some(([, r]) => r.pid) ? await profilesMap(env) : {};
+  return subs.map(([id, rec]) => {
+    const prof = rec.pid && profiles[rec.pid];
+    const merged = prof ? {...rec, positions: prof.positions || [], prefs: prof.prefs || rec.prefs, first: prof.first} : rec;
+    return {id, rec: merged, owner: prof ? rec.pid : id};
+  });
+}
+/** Devices grouped by owner, so a person on two devices is told once (on both). */
+function byOwner(subs) {
+  const m = new Map();
+  for (const s of subs) {
+    if (!m.has(s.owner)) m.set(s.owner, {owner: s.owner, rec: s.rec, subs: []});
+    m.get(s.owner).subs.push(s);
+  }
+  return [...m.values()];
 }
 
 async function dropSub(env, id) {
@@ -149,7 +207,7 @@ function vapidFrom(env) {
 async function deliver(env, sub, message, vapid, report, fetchImpl) {
   if (report.pushes >= PUSH_BUDGET) return null;
   report.pushes++;
-  const r = await sendPush(sub.rec, message, vapid, {fetchImpl});
+  const r = await sendPush(sub.rec, personalize(message, sub.rec.first), vapid, {fetchImpl});
   if (r.gone) { await dropSub(env, sub.id); report.removed++; }
   else if (!r.ok) report.failed = (report.failed || 0) + 1;
   return r;
@@ -283,7 +341,7 @@ export async function cronTick(env, now = new Date(), fetchImpl = fetch, {force 
   const trades = (await env.KV.get("trades", "json")) || {};
   const subs = await loadSubs(env);
   const watching = subs.filter((s) => cleanPrefs(s.rec.prefs).mine && (s.rec.positions || []).length);
-  const extra = [...new Set(watching.flatMap((s) => s.rec.positions.map((p) => p.symbol)))];
+  const extra = [...new Set(watching.flatMap((s) => s.rec.positions.map((p) => p.symbol)))];   // your stocks get quoted too
 
   const budget = {left: QUOTE_BUDGET};
   const page = Math.floor(Math.floor(now.getTime() / 60000) / settings.interval_min);
@@ -298,64 +356,73 @@ export async function cronTick(env, now = new Date(), fetchImpl = fetch, {force 
   const messages = [...queued, ...composeSignalMessages(events)];
   state.outbox = [];
   if (vapid && subs.length) {
-    // when the machine sells a stock YOU track, you get "sell yours" instead of
-    // the generic note — whatever the reason (trend broke, time up, target...)
-    const sells = events.filter((e) => e.kind === "sell");
-    const personal = [];                                    // [{sub, msg, posId}]
-    const covered = new Set();                              // "subId|strategy|SYM"
-    const allAlerted = sells.length ? ((await env.KV.get("alerted", "json")) || {}) : null;
-    for (const e of sells) {
-      for (const sub of subs) {
-        if (!cleanPrefs(sub.rec.prefs).mine) continue;
-        for (const p of sub.rec.positions || []) {
+    const owners = byOwner(subs);
+    /** Send to every device of one person; true if any device got it. */
+    const toOwner = async (o, msg) => {
+      let ok = false;
+      for (const sub of o.subs) { const r = await deliver(env, sub, msg, vapid, report, fetchImpl); if (r && r.ok) ok = true; }
+      return ok;
+    };
+    const fits = (o) => report.pushes + o.subs.length <= PUSH_BUDGET;
+    let allAlerted = null, alertedChanged = false;
+    const alertedFor = async (owner) => { allAlerted ||= (await env.KV.get("alerted", "json")) || {}; return (allAlerted[owner] ||= {}); };
+
+    // 1. the machine sold a stock YOU track → "sell yours", to your devices only,
+    //    whatever the reason (trend broke, time up, target...). Queued personal
+    //    messages carry their owner, so they can never reach anyone else.
+    const personal = queued.filter((m) => m.owner);
+    const covered = new Set();                               // "owner|strategy|SYM"
+    for (const e of events.filter((e) => e.kind === "sell")) {
+      for (const o of owners) {
+        if (!cleanPrefs(o.rec.prefs).mine) continue;
+        for (const p of o.rec.positions || []) {
           if (p.symbol !== e.symbol || p.strategy !== e.strategy) continue;
-          covered.add(`${sub.id}|${e.strategy}|${e.symbol}`);
-          if ((allAlerted[sub.id] || {})[p.id]) continue;   // already told to sell this one
+          covered.add(`${o.owner}|${e.strategy}|${e.symbol}`);
+          if ((await alertedFor(o.owner))[p.id]) continue;  // already told to sell this one
           const mine = typeof e.price === "number" ? ` You're ${pct((e.price / p.entry_price - 1) * 100)} on yours.` : "";
-          personal.push({sub, posId: p.id, msg: {strategy: e.strategy, title: `🔴 Sell your ${e.symbol}`,
+          personal.push({owner: o.owner, pos: p.id, strategy: e.strategy, title: `🔴 Sell your ${e.symbol}`,
             body: `${NAMES[e.strategy]} just sold it${e.reason ? ` — ${e.reason}` : ""}.${mine}`,
             tag: `mine-${p.id}`,
-            url: `${SITE}?${new URLSearchParams({act: "sold", s: e.strategy, sym: e.symbol, px: e.price})}#${e.strategy}`}});
+            url: `${SITE}?${new URLSearchParams({act: "sold", s: e.strategy, sym: e.symbol, px: e.price})}#${e.strategy}`});
         }
       }
     }
-    let alertedChanged = false;
-    for (const {sub, posId, msg} of personal) {
-      if (report.pushes >= PUSH_BUDGET) { state.outbox.push(msg); continue; }
-      const r = await deliver(env, sub, msg, vapid, report, fetchImpl);
-      if (r && r.ok) { (allAlerted[sub.id] ||= {})[posId] = "model-sell"; alertedChanged = true; report.alerts++; }
+    for (const m of personal) {
+      const o = owners.find((x) => x.owner === m.owner);
+      if (!o) continue;                                      // that person turned alerts off
+      if (!fits(o)) { state.outbox.push(m); continue; }
+      if (await toOwner(o, m) && m.pos) { (await alertedFor(o.owner))[m.pos] = "model-sell"; alertedChanged = true; report.alerts++; }
     }
-    if (alertedChanged) await env.KV.put("alerted", JSON.stringify(allAlerted));
-    for (const m of messages) {
-      const targets = subs.filter((s) => wants(s.rec.prefs, m.strategy) &&
-        !(m.kind === "sell" && (m.symbols || []).length === 1 && covered.has(`${s.id}|${m.strategy}|${m.symbols[0]}`)));
+    // 2. the machine's buys and sells, for everyone who wants that strategy
+    for (const m of messages.filter((m) => !m.owner)) {
+      const targets = owners.filter((o) => wants(o.rec.prefs, m.strategy) &&
+        !(m.kind === "sell" && (m.symbols || []).length === 1 && covered.has(`${o.owner}|${m.strategy}|${m.symbols[0]}`)));
       if (!targets.length) continue;
-      if (report.pushes + targets.length > PUSH_BUDGET) { state.outbox.push(m); continue; }
-      for (const sub of targets) await deliver(env, sub, m, vapid, report, fetchImpl);
+      if (report.pushes + targets.reduce((n, o) => n + o.subs.length, 0) > PUSH_BUDGET) { state.outbox.push(m); continue; }
+      for (const o of targets) await toOwner(o, m);
     }
-    // the user's own positions: a "suggested sell" once per reason
-    if (marketOpen(now) && due && watching.length) {
-      const allAlerted = (await env.KV.get("alerted", "json")) || {};
-      let anyChanged = false;
-      for (const sub of watching) {
-        const alerted = allAlerted[sub.id] || {};
-        const live = new Set(sub.rec.positions.map((p) => p.id));
-        let changed = false;
-        for (const id of Object.keys(alerted)) if (!live.has(id)) { delete alerted[id]; changed = true; }
-        for (const p of sub.rec.positions) {
+    // 3. your own positions: a "suggested sell" once per reason
+    if (marketOpen(now) && due) {
+      for (const o of owners) {
+        if (!cleanPrefs(o.rec.prefs).mine || !(o.rec.positions || []).length) continue;
+        const alerted = await alertedFor(o.owner);
+        const live = new Set(o.rec.positions.map((p) => p.id));
+        for (const id of Object.keys(alerted)) if (!live.has(id)) { delete alerted[id]; alertedChanged = true; }
+        for (const p of o.rec.positions) {
           const px = quotes[p.symbol] ? quotes[p.symbol].c : null;
           const a = positionAlert(p, px, now);
-          if (!a || alerted[p.id] === a.reason) continue;
+          if (!a || alerted[p.id] === a.reason || !fits(o)) continue;
           const now$ = px != null ? ` You're ${pct((px / p.entry_price - 1) * 100)} on it.` : "";
-          const r = await deliver(env, sub, {title: `🔴 Suggested sell: ${p.symbol}`,
-            body: `${a.why}.${now$}`,
-            tag: `mine-${p.id}`, url: `${SITE}#${p.strategy}`}, vapid, report, fetchImpl);
-          if (r && r.ok) { alerted[p.id] = a.reason; changed = true; report.alerts++; }
-          if (r && r.gone) { changed = false; break; }
+          const ok = await toOwner(o, {strategy: p.strategy, title: `🔴 Suggested sell: ${p.symbol}`, body: `${a.why}.${now$}`,
+            tag: `mine-${p.id}`,
+            url: `${SITE}?${new URLSearchParams({act: "sold", s: p.strategy, sym: p.symbol, ...(px != null ? {px} : {})})}#${p.strategy}`});
+          if (ok) { alerted[p.id] = a.reason; alertedChanged = true; report.alerts++; }
         }
-        if (changed) { allAlerted[sub.id] = alerted; anyChanged = true; }
       }
-      if (anyChanged) await env.KV.put("alerted", JSON.stringify(allAlerted));
+    }
+    if (alertedChanged && allAlerted) {
+      for (const k of Object.keys(allAlerted)) if (!Object.keys(allAlerted[k]).length) delete allAlerted[k];
+      await env.KV.put("alerted", JSON.stringify(allAlerted));
     }
   } else {
     state.outbox = [];
@@ -390,7 +457,7 @@ export async function handle(req, env, fetchImpl = fetch) {
     if (url.pathname === "/health") {
       const subs = await subsMap(env);
       const state = await env.KV.get("state", "json");
-      return json({ok: true, subscribers: Object.keys(subs).length, vapid: !!vapidFrom(env), pin: !!env.PIN_HASH,
+      return json({ok: true, subscribers: Object.keys(subs).length, profiles: Object.keys(await profilesMap(env)).length, vapid: !!vapidFrom(env), pin: !!env.PIN_HASH,
                    last_tick: state && state.last_tick, inception: state && state.inception_date}, 200, cors);
     }
     return json({error: "not found"}, 404, cors);
@@ -422,6 +489,28 @@ export async function handle(req, env, fetchImpl = fetch) {
     return json({ok: true, interval_min: interval}, 200, cors);
   }
 
+  if (url.pathname === "/profile" || url.pathname === "/profile/save") {
+    const first = cleanName(body.first), last = cleanName(body.last);
+    const pid = profileId(first, last);
+    if (!pid) return json({error: "Enter your first and last name."}, 400, cors);
+    const all = await profilesMap(env);
+    const had = all[pid];
+    if (!had && Object.keys(all).length >= MAX_PROFILES) return json({error: "too many profiles"}, 429, cors);
+    const prof = had || {first, last, positions: [], closed: [], prefs: {...DEFAULT_PREFS}, created: new Date().toISOString()};
+    const before = JSON.stringify(prof);
+    if (url.pathname === "/profile/save") {
+      if (body.positions !== undefined) prof.positions = cleanPositions(body.positions);
+      if (body.closed !== undefined) prof.closed = cleanClosed(body.closed);
+      if (body.prefs !== undefined) prof.prefs = cleanPrefs(body.prefs);
+    }
+    if (!had || JSON.stringify(prof) !== before) {           // write only on a real change
+      prof.updated = new Date().toISOString();
+      all[pid] = prof;
+      await env.KV.put("profiles", JSON.stringify(all));
+    }
+    return json({ok: true, created: !had, profile: publicProfile(pid, prof)}, 200, cors);
+  }
+
   const sub = body.subscription || (body.endpoint ? {endpoint: body.endpoint} : null);
   if (!sub || typeof sub.endpoint !== "string") return json({error: "missing subscription"}, 400, cors);
   const id = await subId(sub.endpoint);
@@ -431,11 +520,21 @@ export async function handle(req, env, fetchImpl = fetch) {
     if (!validSubscription(sub)) return json({error: "invalid subscription"}, 400, cors);
     const existing = all[id];
     if (!existing && Object.keys(all).length >= MAX_SUBS) return json({error: "too many subscribers"}, 429, cors);
+    // a signed-in device belongs to its profile: positions + prefs live there
+    const pid = body.profile ? profileId(body.profile.first, body.profile.last) : null;
+    if (pid) {
+      const profiles = await profilesMap(env);
+      if (!profiles[pid]) return json({error: "sign in first"}, 400, cors);
+      if (body.prefs !== undefined && JSON.stringify(cleanPrefs(body.prefs)) !== JSON.stringify(cleanPrefs(profiles[pid].prefs))) {
+        profiles[pid].prefs = cleanPrefs(body.prefs);
+        await env.KV.put("profiles", JSON.stringify(profiles));
+      }
+    }
     all[id] = {endpoint: sub.endpoint, keys: {p256dh: sub.keys.p256dh, auth: sub.keys.auth},
-               prefs: cleanPrefs(body.prefs), positions: cleanPositions(body.positions),
+               ...(pid ? {pid} : {prefs: cleanPrefs(body.prefs), positions: cleanPositions(body.positions)}),
                created: existing?.created || new Date().toISOString(), updated: new Date().toISOString()};
     await env.KV.put("subs", JSON.stringify(all));
-    return json({ok: true, id}, 200, cors);
+    return json({ok: true, id, profile: pid}, 200, cors);
   }
 
   const rec = all[id];
@@ -455,7 +554,9 @@ export async function handle(req, env, fetchImpl = fetch) {
     const vapid = vapidFrom(env);
     if (!vapid) return json({error: "VAPID keys not configured"}, 500, cors);
     const report = {pushes: 0, removed: 0};
-    const r = await deliver(env, {id, rec}, {title: "🔔 Alerts are on",
+    let first = null;
+    if (rec.pid) { const pr = (await profilesMap(env))[rec.pid]; first = pr && pr.first; }
+    const r = await deliver(env, {id, rec: {...rec, first}}, {title: "🔔 Alerts are on",
       body: "You'll hear about every buy and sell here — and when a stock you track is time to sell.",
       tag: "test", url: SITE}, vapid, report, fetchImpl);
     return json({ok: !!(r && r.ok), push_status: r && r.status, detail: r && r.detail, removed: report.removed}, 200, cors);

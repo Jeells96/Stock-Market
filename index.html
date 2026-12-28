@@ -322,6 +322,12 @@
     background:var(--gold);color:#08111f;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
   .gatecard svg{width:18px;height:18px;vertical-align:-3px;margin:0 2px;display:inline-block}
   .gnote{font-size:12px;color:var(--gold-dim);line-height:1.5}
+  .signin{text-align:left;margin:4px 0 6px}
+  .signin label{display:block;font-size:12px;color:var(--gold-dim);letter-spacing:.06em;margin:12px 0 5px}
+  .signin input{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;padding:12px 14px;border-radius:9px;
+    background:#08111f;color:#fff;border:1px solid var(--line-strong)}
+  .signin input:focus{outline:none;border-color:var(--gold)}
+  .signerr{color:#f87171;font-size:13px;min-height:18px;margin:4px 0 0;text-align:left}
   .bigbtn{font-family:inherit;cursor:pointer;font-size:16px;font-weight:700;padding:14px 22px;border-radius:10px;border:none;
     background:var(--gold);color:#08111f;width:100%;margin:6px 0 14px}
   /* ---- header actions + sheets ---- */
@@ -369,6 +375,7 @@
 <h1>Jaren's Stock Market Adviser</h1>
 <p class="statusline" id="statusline">Loading…</p>
 <div class="hdrbtns">
+  <button class="hbtn" id="btnProfile" type="button" hidden>👤</button>
   <button class="hbtn" id="btnAlerts" type="button">🔔 Alerts</button>
   <button class="hbtn" id="btnSettings" type="button">⚙️ Settings</button>
 </div>
@@ -1403,7 +1410,8 @@ function setAlertState(v){ try { localStorage.setItem(ALERT_KEY, JSON.stringify(
 const DEFAULT_ALERT_PREFS = {mine: true, daytrade: true, daily: true};
 function minePayload(){
   return MINE.positions.map(p => ({id: p.id, strategy: p.strategy, symbol: p.symbol, entry_price: p.entry_price,
-                                   target_price: p.target_price, stop_price: p.stop_price, deadline: p.deadline}));
+                                   target_price: p.target_price, stop_price: p.stop_price, deadline: p.deadline,
+                                   entry_date: p.entry_date}));
 }
 const mineHash = () => JSON.stringify(minePayload());
 function b64ToBytes(s){
@@ -1416,6 +1424,106 @@ async function workerPost(path, body){
   if(!r.ok) throw new Error(j.error || ("the alert service answered " + r.status));
   return j;
 }
+/* ---------- profile: name-only sign-in (no password, by design) ----------
+ * First + last name pick a profile on the worker. It holds the stocks you
+ * track, your finished trades and your alert choices — so any device signed in
+ * with your name shows the same things, and alerts about your stocks reach
+ * only your devices, addressed to you by name. */
+const PROFILE_KEY = "jsma.profile.v1";
+function getProfile(){ try { const p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null"); return p && p.first && p.last ? p : null; } catch(e){ return null; } }
+function setProfile(p){ try { p ? localStorage.setItem(PROFILE_KEY, JSON.stringify(p)) : localStorage.removeItem(PROFILE_KEY); } catch(e){} }
+const SYNC_KEY = "jsma.synced.v1";      // hash of what the profile on the worker last held
+const profileHash = () => JSON.stringify([minePayload(), MINE.closed.map(c => c.id)]);
+function adoptProfile(prof){
+  MINE.positions = (prof.positions || []).map(p => Object.assign({entry_date: null}, MINE.positions.find(x => x.id === p.id) || {}, p));
+  MINE.closed = (prof.closed || []).map(c => Object.assign({}, MINE.closed.find(x => x.id === c.id) || {}, c));
+  localStorage.setItem(MINE_KEY, JSON.stringify(MINE));
+  localStorage.setItem(SYNC_KEY, profileHash());
+  const st = alertState(); if(prof.prefs) setAlertState({...st, prefs: prof.prefs});
+}
+async function signIn(first, last){
+  const prof = (await workerPost("/profile", {first, last})).profile;
+  // anything tracked on this device before signing in joins the profile
+  const extraPos = MINE.positions.filter(p => !prof.positions.some(x => x.id === p.id));
+  const extraClosed = MINE.closed.filter(c => !prof.closed.some(x => x.id === c.id));
+  setProfile({first: prof.first, last: prof.last, id: prof.id});
+  adoptProfile(prof);                                   // also marks the profile as in sync
+  if(extraPos.length || extraClosed.length){
+    MINE.positions.push(...extraPos); MINE.closed.push(...extraClosed);
+    localStorage.setItem(MINE_KEY, JSON.stringify(MINE));
+    await syncPositions();
+  }
+  // a device that already had alerts on now belongs to this profile
+  if(alertState().on){ try { await resubscribe(); } catch(e){} }
+  return prof;
+}
+async function resubscribe(){
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription();
+  if(!sub) return;
+  const st = alertState(), p = getProfile();
+  await workerPost("/subscribe", {subscription: sub.toJSON(), prefs: st.prefs || DEFAULT_ALERT_PREFS,
+                                  ...(p ? {profile: {first: p.first, last: p.last}} : {positions: minePayload()})});
+  setAlertState({...alertState(), on: true, endpoint: sub.endpoint});
+}
+/** On open: push this device's unsaved changes, else pick up changes made on another device. */
+async function refreshProfile(){
+  const p = getProfile(); if(!p) return false;
+  if(localStorage.getItem(SYNC_KEY) !== profileHash()) { await syncPositions(); return false; }
+  try {
+    const r = await workerPost("/profile", {first: p.first, last: p.last});
+    const before = profileHash();
+    adoptProfile(r.profile);
+    return profileHash() !== before;
+  } catch(e){ return false; }
+}
+function signOut(){
+  setProfile(null);
+  MINE = {positions: [], closed: []};
+  localStorage.setItem(MINE_KEY, JSON.stringify(MINE));
+  localStorage.removeItem(SYNC_KEY);
+}
+function renderSignIn(onDone){
+  document.body.classList.add("gated");
+  $("gateCard").innerHTML = `<img src="icon-192.png" alt="">
+    <h1>Welcome</h1>
+    <p class="lead">Sign in to your profile. Your tracked stocks and alerts are saved under your name —
+    sign in with the same name on any device to see them there.</p>
+    <form class="signin" id="signinForm" autocomplete="on">
+      <label for="siFirst">First name</label>
+      <input id="siFirst" name="given-name" autocomplete="given-name" autocapitalize="words" maxlength="40" required>
+      <label for="siLast">Last name</label>
+      <input id="siLast" name="family-name" autocomplete="family-name" autocapitalize="words" maxlength="40" required>
+      <p class="signerr" id="siErr"></p>
+      <button class="bigbtn" id="siGo" type="submit">Sign in</button>
+    </form>`;
+  $("signinForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const first = $("siFirst").value.trim(), last = $("siLast").value.trim();
+    if(!first || !last){ $("siErr").textContent = "Enter both your first and last name."; return; }
+    $("siGo").disabled = true; $("siGo").textContent = "Signing in…"; $("siErr").textContent = "";
+    try {
+      await signIn(first, last);
+      document.body.classList.remove("gated");
+      onDone();
+    } catch(err){
+      $("siErr").textContent = /fetch|network|Load failed/i.test(err.message)
+        ? "Can't reach the adviser right now — check your connection and try again." : err.message;
+      $("siGo").disabled = false; $("siGo").textContent = "Sign in";
+    }
+  };
+  setTimeout(() => $("siFirst")?.focus(), 50);
+}
+function openProfile(){
+  const p = getProfile(); if(!p) return;
+  openSheet(`<h2>👤 ${esc(p.first)} ${esc(p.last)}</h2>
+    <p>You're signed in. The ${MINE.positions.length} stock${MINE.positions.length === 1 ? "" : "s"} you track, your finished
+    trades and your alert choices are saved to this profile. Sign in with the same name on another device to see them there.</p>
+    <p class="gnote">Alerts about your stocks go only to devices signed in as you.</p>
+    <div class="sheetrow"><button class="btn2 cancel" id="pfSwitch" type="button">Switch profile</button></div>`,
+  () => { $("pfSwitch").onclick = () => { closeSheet(); signOut(); paintHeaderButtons(); renderSignIn(() => { paintHeaderButtons(); render(); }); }; });
+}
+
 async function enableAlerts(prefs){
   if(!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window))
     throw new Error("This device can't receive app notifications. On iPhone they need iOS 16.4 or newer, opened from the home-screen app.");
@@ -1426,7 +1534,9 @@ async function enableAlerts(prefs){
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
   if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC)});
-  await workerPost("/subscribe", {subscription: sub.toJSON(), prefs, positions: minePayload()});
+  const p = getProfile();
+  await workerPost("/subscribe", {subscription: sub.toJSON(), prefs,
+                                  ...(p ? {profile: {first: p.first, last: p.last}} : {positions: minePayload()})});
   setAlertState({on: true, prefs, endpoint: sub.endpoint, synced: mineHash()});
 }
 async function disableAlerts(){
@@ -1441,14 +1551,19 @@ async function disableAlerts(){
 let syncTimer = null;
 function syncPositionsSoon(){ clearTimeout(syncTimer); syncTimer = setTimeout(syncPositions, 1500); }
 async function syncPositions(){
-  const st = alertState();
-  if(!st.on || !st.endpoint) return;
-  const h = mineHash();
-  if(h === st.synced) return;                      // only on a real change — saves the shared write budget
-  try { await workerPost("/positions", {endpoint: st.endpoint, positions: minePayload()}); setAlertState({...st, synced: h}); }
-  catch(e){ /* retried on the next change or app open */ }
+  const p = getProfile(); if(!p) return;
+  const h = profileHash();
+  if(h === localStorage.getItem(SYNC_KEY)) return;  // only on a real change — saves the shared write budget
+  try {
+    await workerPost("/profile/save", {first: p.first, last: p.last, positions: minePayload(),
+      closed: MINE.closed.map(c => ({id: c.id, strategy: c.strategy, symbol: c.symbol, entry_price: c.entry_price,
+        exit_price: c.exit_price, entry_date: c.entry_date, exit_date: c.exit_date, pnl_pct: c.pnl_pct}))});
+    localStorage.setItem(SYNC_KEY, h);
+  } catch(e){ /* retried on the next change or app open */ }
 }
 function paintHeaderButtons(){
+  const pb = $("btnProfile"), pr = getProfile();
+  if(pb){ pb.hidden = !pr; if(pr) pb.textContent = "👤 " + pr.first; }
   const b = $("btnAlerts"); if(b){ const on = alertState().on; b.textContent = on ? "🔔 Alerts on" : "🔔 Alerts"; b.classList.toggle("on", !!on); }
 }
 
@@ -1474,15 +1589,18 @@ function openAlerts(){
       ${st.on ? `<button class="btn2 cancel" id="alertsTest" type="button">Send a test</button>
                  <button class="btn2 sold" id="alertsOff" type="button">Turn off</button>` : ""}
     </div>
-    <div class="sstatus ${blocked ? "err" : ""}" id="sheetStatus">${blocked ? "Notifications are blocked — turn them on in Settings → Notifications → Adviser." : (st.on ? "Alerts are on for this device." : "")}</div>`,
+    <div class="sstatus ${blocked ? "err" : ""}" id="sheetStatus">${blocked ? "Notifications are blocked — turn them on in Settings → Notifications → Adviser." : (st.on ? `Alerts are on for this device${getProfile() ? ", for " + esc(getProfile().first) : ""}.` : "")}</div>`,
   () => {
     const read = () => ({mine: $("prefMine").checked, daytrade: $("prefDay").checked, daily: $("prefDaily").checked});
     $("alertsOn").onclick = async () => {
       sheetStatus("Working…");
       try {
         const cur = alertState();
-        if(cur.on && cur.endpoint){ await workerPost("/positions", {endpoint: cur.endpoint, prefs: read(), positions: minePayload()});
-                                    setAlertState({...cur, prefs: read(), synced: mineHash()}); }
+        if(cur.on && cur.endpoint){
+          const p = getProfile();
+          if(p) await workerPost("/profile/save", {first: p.first, last: p.last, prefs: read()});
+          else await workerPost("/positions", {endpoint: cur.endpoint, prefs: read(), positions: minePayload()});
+          setAlertState({...cur, prefs: read(), synced: mineHash()}); }
         else await enableAlerts(read());
         paintHeaderButtons();
         if(!$("sheet").hidden) openAlerts();       // refresh in place — never reopen a sheet the user closed
@@ -1695,7 +1813,7 @@ function handleLink(href){
   else if((act === "sold" || act === "soldbatch") && syms.length) openSoldPrompt(key, syms, act === "sold" ? px : null);
   try { history.replaceState(null, "", location.pathname + "#" + key); } catch(e){}
 }
-if("serviceWorker" in navigator){
+if("serviceWorker" in navigator && navigator.serviceWorker.addEventListener){
   navigator.serviceWorker.addEventListener("message", e => {
     if(e.data && e.data.type === "open-link") handleLink(e.data.url);
   });
@@ -1733,12 +1851,14 @@ if(isStandalone()) clearBadge();
 document.addEventListener("visibilitychange", async ()=>{
   if(document.visibilityState === "visible" && isStandalone()) clearBadge();
   if(document.visibilityState === "visible" && DATA){
+    await refreshProfile();
     if(await loadData()){ renderTabs(); render(); }
   }
 });
 
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 $("btnAlerts").onclick = openAlerts;
+$("btnProfile").onclick = openProfile;
 $("btnSettings").onclick = openSettings;
 $("sheetX").onclick = closeSheet;
 $("sheet").addEventListener("click", e => { if(e.target === $("sheet")) closeSheet(); });
@@ -1750,8 +1870,9 @@ $("sheet").addEventListener("click", e => { if(e.target === $("sheet")) closeShe
     renderGate();
     return;
   }
+  if(!getProfile()) await new Promise(res => renderSignIn(res));   // first open: sign in
   paintHeaderButtons();
-  syncPositions();
+  const changed = await refreshProfile();
   if(await loadData()){
     renderTabs(); render();
     handleLink(location.href);          // launched by tapping a notification
