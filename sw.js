@@ -13,7 +13,7 @@
  *      it?" (or "did you sell it?"). An already-open app gets the link by
  *      message — no reload; a closed one is launched with it.
  */
-const CACHE = "adviser-shell-v2";
+const CACHE = "adviser-shell-v3";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png",
                "./icon-512.png", "./apple-touch-icon.png"];
 
@@ -68,11 +68,44 @@ self.addEventListener("push", (event) => {
     icon: "icon-192.png",
     badge: "icon-192.png",
     data: {url: data.url || "./"},
-  }));
+  }).then(updateBadge));
+});
+
+/* App-icon badge: the number of trade notifications you haven't dealt with.
+ * Counted from the notifications still showing (so it can never drift), with
+ * a stored counter as the fallback where a platform can't list them. Opening
+ * the app clears it. iOS needs iOS 16.4+ and Badges on for the app. */
+const BADGE_KEY = "./__badge";
+async function storedCount(delta) {
+  try {
+    const c = await caches.open("adviser-badge");
+    const hit = await c.match(BADGE_KEY);
+    let n = hit ? (parseInt(await hit.text(), 10) || 0) : 0;
+    n = delta === null ? 0 : Math.max(0, n + delta);
+    await c.put(BADGE_KEY, new Response(String(n)));
+    return n;
+  } catch (e) { return 0; }
+}
+async function updateBadge(delta = 1) {
+  if (!("setAppBadge" in navigator)) return;
+  let n = await storedCount(delta);
+  try {
+    const showing = (await self.registration.getNotifications()).length;
+    if (showing || delta < 0) n = showing;            // the live count wins when available
+    await storedCount(null); if (n) await storedCount(n);
+  } catch (e) { /* keep the stored count */ }
+  try { n ? await navigator.setAppBadge(n) : await navigator.clearAppBadge(); } catch (e) {}
+}
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "clear-badge") {
+    event.waitUntil((async () => { await storedCount(null);
+      try { await navigator.clearAppBadge(); } catch (e) {} })());
+  }
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
+  event.waitUntil(updateBadge(-1));
   const target = new URL(event.notification.data?.url || "./", self.registration.scope).href;
   event.waitUntil((async () => {
     const wins = await self.clients.matchAll({type: "window", includeUncontrolled: true});

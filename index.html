@@ -1464,7 +1464,8 @@ function openAlerts(){
   const tog = (id, label, sub, on) => `<label class="toggle"><input type="checkbox" id="${id}" ${on ? "checked" : ""}>
     <span>${label}<small>${sub}</small></span></label>`;
   openSheet(`<h2>🔔 Alerts</h2>
-    <p>Get a notification the moment the adviser buys or sells — and when a stock you're tracking hits its time to sell.</p>
+    <p>Get a notification the moment the adviser buys or sells — and when a stock you're tracking hits its time to sell.
+    The app icon shows a badge with how many you haven't looked at yet.</p>
     ${tog("prefMine", "Sell alerts for stocks I track", "Checked every few minutes while the market is open", prefs.mine)}
     ${tog("prefDay", "Day Trader buys &amp; sells", "Morning buys, and every sale before the bell", prefs.daytrade)}
     ${tog("prefDaily", "Fast Mover, Steady Climber &amp; Nest Egg", "Busy mornings arrive as one summary per strategy", prefs.daily)}
@@ -1723,7 +1724,14 @@ window.addEventListener("scroll", ()=>{
   const el = $("tabs");
   if(el) el.classList.toggle("stuck", el.getBoundingClientRect().top <= 43);
 }, {passive:true});
+/* opening the app clears the icon badge (the count of unseen notifications) */
+function clearBadge(){
+  try { if("clearAppBadge" in navigator) navigator.clearAppBadge().catch(() => {}); } catch(e){}
+  try { navigator.serviceWorker?.controller?.postMessage({type: "clear-badge"}); } catch(e){}
+}
+if(isStandalone()) clearBadge();
 document.addEventListener("visibilitychange", async ()=>{
+  if(document.visibilityState === "visible" && isStandalone()) clearBadge();
   if(document.visibilityState === "visible" && DATA){
     if(await loadData()){ renderTabs(); render(); }
   }
