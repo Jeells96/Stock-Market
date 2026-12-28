@@ -3,7 +3,7 @@
 // Run: node worker/test/worker.test.mjs
 import assert from "node:assert/strict";
 import {handle, cronTick, composeSignalMessages, positionAlert, validSubscription, cleanPositions,
-        marketOpen, isDue, SITE, profileId, personalize} from "../worker.js";
+        marketOpen, isDue, SITE, profileId, personalize, ptTime} from "../worker.js";
 import {runTick, freshState, buildPayload, rotate, daytradeEntry, unitEquity, fund, START} from "../engine.js";
 import {bytesToB64url} from "../webpush.js";
 
@@ -443,6 +443,12 @@ await check("a personal message that has to wait in the queue still only reaches
   await cronTick(env, MON("10:00"), net(st));
   assert.equal(st.pushes.filter((p) => p.url === me.endpoint).length, 1);
   assert.equal(st.pushes.filter((p) => p.url === sam.endpoint).length, 0, "the old bug: it used to go to everyone");
+});
+
+await check("notification times are Pacific", async () => {
+  assert.equal(ptTime("09:35"), "6:35 AM"); assert.equal(ptTime("15:50"), "12:50 PM"); assert.equal(ptTime("13:05"), "10:05 AM");
+  const [m] = composeSignalMessages([{kind: "buy", strategy: "aggressive", symbol: "NVDA", price: 200, time: "09:35", target: 240, stop: 184, date: "2026-12-28"}]);
+  assert.ok(m.body.includes("6:35 AM Pacific"), m.body); assert.ok(!m.body.includes("New York"));
 });
 
 console.log(fails ? `\n${fails} FAILURES` : "\nALL ENGINE + WORKER TESTS PASSED");

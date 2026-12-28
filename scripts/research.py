@@ -211,8 +211,8 @@ def run_research():
                 "reason": "benched after repeated losses" if s in today_bl else
                           ("bad news this week — it stays away until that clears" if s in veto else
                            "waiting for it to jump 2–8% in the morning"),
-                "needs": "needs to be up 2–8% on the day and still above its opening price, before 11:30 in the "
-                         "morning New York time", "news": news.get(s),
+                "needs": "needs to be up 2–8% on the day and still above its opening price, before 8:30 AM "
+                         "Pacific", "news": news.get(s),
                 **dt_metrics(s)} for s in adv.DAYTRADE_WATCHLIST]
     lt_rows = [{"symbol": s, "price": quotes.get(s) and round(quotes[s], 2), "price_asof": f"{session} close",
                 "qualified": True, "buy": False, "held": True,
@@ -227,8 +227,8 @@ def run_research():
         "growth": {"rows": board_rows(board_gro, session, metrics), "basis": "metrics", "note": note_all},
         "daytrade": {"rows": dt_rows, "basis": "intraday gaps",
                      "note": ("Every stock here says buy or don't, live, from its own price. It is a buy when it is "
-                              "up between 2% and 8% today and still above its opening price, before 11:30 in the "
-                              "morning — big enough to mean something, not so far that it usually falls back. "
+                              "up between 2% and 8% today and still above its opening price, before 8:30 AM Pacific "
+                              "— big enough to mean something, not so far that it usually falls back. "
                               "Anything bought is sold again before the closing bell.")},
         "longterm": {"rows": lt_rows, "basis": "fixed allocation",
                      "note": ("These five are owned permanently — nothing is picked day to day. The machine "

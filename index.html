@@ -345,11 +345,24 @@
   .evsec>summary h3{margin:0;font-family:'Cormorant Garamond',serif;font-size:20px;color:#fff}
   .evsec>summary span{font-family:'JetBrains Mono',monospace;font-size:12px;margin-left:auto;line-height:1.4}
   .evrules{font-size:11px;line-height:1.6;color:var(--gold-dim);padding:0 14px 10px;font-family:'JetBrains Mono',monospace}
-  .evrow{border-top:1px solid var(--line);padding:11px 14px}
+  .evrow{border-top:1px solid var(--line);padding:0 14px}
+  .evrow > summary{list-style:none;cursor:pointer;padding:11px 0}
+  .evrow > summary::-webkit-details-marker{display:none}
+  .evrow[open]{padding-bottom:12px}
+  .evrow[open] > summary{padding-bottom:4px}
+  .evchev{color:var(--gold-dim);font-size:12px;transition:transform .15s}
+  .evrow[open] .evchev{transform:rotate(180deg)}
+  .sig.mine{background:#3b2f0b;color:var(--gold)}
+  .evrulesbox{padding:0 14px 8px}
+  .evrulesbox > summary{cursor:pointer;font-size:11px;color:var(--gold-dim);letter-spacing:.05em;list-style:none}
+  .evrulesbox > summary::-webkit-details-marker{display:none}
+  .evrulesbox > summary::before{content:"▸ "}
+  .evrulesbox[open] > summary::before{content:"▾ "}
+  .evrulesbox .evrules{padding:6px 0 2px}
   .evrow.focus{background:rgba(201,168,92,.10);box-shadow:inset 3px 0 0 var(--gold)}
   .evtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .evtop .sym{font-family:'Cormorant Garamond',serif;font-size:22px;color:#fff;font-weight:700}
-  .evtop .pl{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700}
+  .evtop .pl{margin-left:auto;margin-right:6px;font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700}
   .sig{font-size:10px;font-weight:700;letter-spacing:.06em;padding:3px 7px;border-radius:5px;font-family:'JetBrains Mono',monospace}
   .sig.hold{background:#1e293b;color:#cbd5e1}.sig.new{background:#14532d;color:#86efac}
   .sig.sell{background:#7f1d1d;color:#fecaca}.sig.warn{background:#713f12;color:#fde68a}.sig.good{background:#064e3b;color:#6ee7b7}
@@ -490,6 +503,17 @@ function pctWords(p){
   if(Math.abs(p) < 0.005) return "unchanged";
   return `<span class="${p>=0?"up":"down"}">${p>=0?"up":"down"} ${Math.abs(p).toFixed(1)}%</span>`;
 }
+/* All times are shown in Pacific time. The engine and the rules run on New
+ * York time ("09:35"); Pacific is always 3 hours earlier (both zones switch
+ * daylight saving together, at 2am, never during trading). */
+function ptTime(hhmm){
+  if(!hhmm || !/^\d{1,2}:\d{2}/.test(hhmm)) return hhmm || "";
+  const [h, m] = String(hhmm).split(":").map(Number);
+  let t = (h * 60 + m - 180 + 1440) % 1440, hh = Math.floor(t / 60), mm = t % 60;
+  const ap = hh >= 12 ? "PM" : "AM"; hh = hh % 12 || 12;
+  return `${hh}:${String(mm).padStart(2, "0")} ${ap}`;
+}
+const ptNow = (d = new Date()) => d.toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles"});
 function etClock(){
   const et = new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"}));
   return {day: et.getDay(), mins: et.getHours()*60 + et.getMinutes()};
@@ -498,10 +522,10 @@ function marketStatus(){
   const et = new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"}));
   const day = et.getDay(), mins = et.getHours()*60 + et.getMinutes();
   const every = DATA?.settings?.interval_min || 5;
-  if(day===0||day===6) return "The market is closed for the weekend — trading resumes Monday at 9:30 New York time.";
-  if(mins < 9*60+30)   return "The market opens at 9:30 New York time this morning.";
+  if(day===0||day===6) return "The market is closed for the weekend — trading resumes Monday at 6:30 AM Pacific.";
+  if(mins < 9*60+30)   return "The market opens at 6:30 AM Pacific this morning.";
   if(mins < 16*60)     return `The market is open — the engine checks it every ${every} minutes.`;
-  return "The market has closed — trading resumes at 9:30 tomorrow New York time.";
+  return "The market has closed — trading resumes at 6:30 AM Pacific tomorrow.";
 }
 
 async function loadData(){
@@ -535,6 +559,13 @@ async function loadData(){
     d.market = picks.value.market || null;
     d.exits = picks.value.exits || {};
     d.research_session = picks.value.market?.session || picks.value.as_of;
+  }
+  const toPT = t => typeof t === "string" ? t.replace(/before 11:30 in the morning New York time/g, "before 8:30 AM Pacific")
+                                              .replace(/before 11:30 in the morning/g, "before 8:30 AM Pacific") : t;
+  for(const k of ORDER){
+    const b = d.strategies[k]?.board; if(!b) continue;
+    b.note = toPT(b.note);
+    for(const r of b.rows || []){ r.needs = toPT(r.needs); r.reason = toPT(r.reason); }
   }
   DATA = d;
   if(!$("evalView").hidden) renderEval();      // keep an open evaluation page current
@@ -639,9 +670,9 @@ function daytradeVerdict(r){
   const hm = t => { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; };
   const lo = R.min_gap * 100, hi = R.max_gap * 100;
   if(c.day === 0 || c.day === 6) return {buy:false, why:"the market is closed for the weekend"};
-  if(c.mins < hm(R.entry_after)) return {buy:false, why:`the market has not opened yet — it starts deciding at ${R.entry_after}`};
+  if(c.mins < hm(R.entry_after)) return {buy:false, why:`the market has not opened yet — it starts deciding at ${ptTime(R.entry_after)} PT`};
   if(c.mins >= 16*60)   return {buy:false, why:"the market has closed — it starts fresh tomorrow morning"};
-  if(c.mins >= hm(R.entry_cutoff)) return {buy:false, why:`past ${R.entry_cutoff} — it only opens new trades in the morning`};
+  if(c.mins >= hm(R.entry_cutoff)) return {buy:false, why:`past ${ptTime(R.entry_cutoff)} PT — it only opens new trades in the morning`};
   if(!q)                return {buy:false, why:"waiting for today's price"};
   const spy = quoteInfo["SPY"];
   if(spy && spy.chg <= R.tape_filter * 100) return {buy:false, why:`the whole market is down more than ${Math.abs(R.tape_filter * 100)}% — it sits out`};
@@ -661,7 +692,7 @@ function gapHtml(g){
 }
 function stampText(sym, fallback){
   const q = quoteInfo[sym];
-  if(q) return "updated " + q.t.toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"});
+  if(q) return "updated " + ptNow(q.t) + " PT";
   if(!fallback) return "";
   const dpart = fallback.replace(" close", "");
   return "at the " + (dpart.length === 10 ? fmtDate(dpart) : dpart) + " close";
@@ -809,7 +840,7 @@ function todayCalls(key){
   });
   (s.positions||[]).forEach(p=>{
     if(p.is_new) items.push({kind:"buy", html:`<b>Buy ${esc(p.name && p.name!==p.symbol ? p.name : p.symbol)} (${esc(p.symbol)})</b>
-      near <b>${price(p.entry_price)}</b> a share. The machine bought it ${p.entry_time ? (p.is_new ? "today" : "on " + fmtDate(p.entry_date)) + " at " + esc(p.entry_time) + " New York time" : "on " + fmtDate(p.entry_date)}.
+      near <b>${price(p.entry_price)}</b> a share. The machine bought it ${p.entry_time ? (p.is_new ? "today" : "on " + fmtDate(p.entry_date)) + " at " + esc(ptTime(p.entry_time)) + " Pacific" : "on " + fmtDate(p.entry_date)}.
       This page will tell you plainly when to sell it.`});
   });
   (s.recent_trades||[]).forEach(t=>{
@@ -950,7 +981,7 @@ function render(){
           ? (livePrice(modelPos) / modelPos.entry_price - 1) * 100 : null;
         side = `<span class="chip cbuy">Suggested buy</span>
           <span class="bwhy">${r.held
-            ? `Bought ${key==="daytrade" && modelPos?.entry_time ? "today at " + esc(modelPos.entry_time) : "on " + fmtDate(modelPos?.entry_date)} at ${price(modelPos?.entry_price)}${
+            ? `Bought ${key==="daytrade" && modelPos?.entry_time ? "today at " + esc(ptTime(modelPos.entry_time)) + " PT" : "on " + fmtDate(modelPos?.entry_date)} at ${price(modelPos?.entry_price)}${
                 heldPnl != null ? ` — <b class="${heldPnl>=0?"up":"down"}">${heldPnl>=0?"+":""}${heldPnl.toFixed(1)}%</b> since` : ""}.`
             : dtv
               ? `${esc(dtv.why[0].toUpperCase() + dtv.why.slice(1))} — the machine buys it at its next check, within 20 minutes.`
@@ -972,8 +1003,8 @@ function render(){
               ? `Right now it is <b class="${g>=0?"up":"down"}">${g>=0?"+":""}${g.toFixed(2)}%</b>, ${
                   g>=2&&g<=8 ? "which is inside that range" : "which is outside that range"}.`
               : "Today's move appears here once the market opens."}
-            It also has to still be climbing when the machine checks, before 11:30 in the
-            morning New York time, and it is always sold before the closing bell.</p>`);
+            It also has to still be climbing when the machine checks, before 8:30 AM
+            Pacific, and it is always sold before the closing bell.</p>`);
         }
         if(r.reason) bits.push(`<p><b>Verdict:</b> ${esc(r.reason)}.</p>`);
         if(r.needs && !r.buy && !r.held) bits.push(`<p><b>To become a buy:</b> ${esc(r.needs)}.</p>`);
@@ -1124,7 +1155,7 @@ function render(){
     if(key==="daytrade") plan = `It sells by itself at ${price(p.target_price)} (taking the profit), at ${price(p.stop_price)} (protecting the money), or at today's closing bell — whichever comes first.`;
     else if(p.target_price) plan = `The machine sells it the moment it trades above ${price(p.target_price)} (taking the profit) or below ${price(p.stop_price)} (protecting the money)${p.be_locked ? " — the stop is already at breakeven" : ""}.`;
     else plan = `It is simply kept, and looks after itself.`;
-    const prose = `Holds <b>${nm}</b> — bought ${key==="daytrade"&&p.entry_time ? "today at "+esc(p.entry_time) : "on "+fmtDate(p.entry_date)}
+    const prose = `Holds <b>${nm}</b> — bought ${key==="daytrade"&&p.entry_time ? "today at "+esc(ptTime(p.entry_time))+" PT" : "on "+fmtDate(p.entry_date)}
       at ${price(p.entry_price)}, now ${price(px)}, ${pctWords(pnl)}. ${plan}`;
     return `<div class="hrow ${open ? "open" : ""}" data-hold="${esc(hid)}">
       <span class="hsym">${esc(p.symbol)}</span>
@@ -1761,7 +1792,7 @@ function alertsHint(){
  * holds: entry, last, P/L, distance to target and stop, the breakeven lock,
  * time exit, and each rule's input with pass/fail — so you can see exactly
  * what is saying buy, hold or sell. Tick what you bought or sold; save. */
-let EVAL = {focus: new Set(), key: null, act: null, done: ""};
+let EVAL = {focus: new Set(), key: null, act: null, done: "", expanded: new Set()};
 const f1 = v => (v == null || isNaN(v)) ? "—" : `${v >= 0 ? "+" : ""}${(+v).toFixed(1)}%`;
 const f2 = v => (v == null || isNaN(v)) ? "—" : `${v >= 0 ? "+" : ""}${(+v).toFixed(2)}%`;
 const chip = (ok, text) => `<span class="chip ${ok === true ? "ok" : ok === false ? "bad" : "info"}">${ok === true ? "✔ " : ok === false ? "✘ " : ""}${text}</span>`;
@@ -1779,11 +1810,11 @@ function evalSignal(key, p, px, R){
   if(p.hold_until && today >= p.hold_until) return {cls: "sell", tag: "SELL · TIME EXIT", why: `holding limit reached (${fmtDate(p.hold_until)})`};
   if(key === "daytrade"){
     const c = etClock(), [fh, fm] = String(R.flat_at || "15:50").split(":").map(Number);
-    if(c.mins >= fh * 60 + fm - 15) return {cls: "warn", tag: "SELLS BY " + (R.flat_at || "15:50"), why: "day trades are never held overnight"};
+    if(c.mins >= fh * 60 + fm - 15) return {cls: "warn", tag: "SELLS BY " + ptTime(R.flat_at || "15:50") + " PT", why: "day trades are never held overnight"};
   }
   if(p.stop_price && (px - p.stop_price) / px < 0.02) return {cls: "warn", tag: "NEAR STOP", why: `${f1((p.stop_price / px - 1) * 100)} to the stop`};
   if(p.target_price && (p.target_price - px) / px < 0.02) return {cls: "good", tag: "NEAR TARGET", why: `${f1((p.target_price / px - 1) * 100)} to the target`};
-  if(p.entry_date === today) return {cls: "new", tag: "NEW BUY", why: `bought ${p.entry_time ? p.entry_time + " ET" : "today"}`};
+  if(p.entry_date === today) return {cls: "new", tag: "NEW BUY", why: `bought ${p.entry_time ? ptTime(p.entry_time) + " PT" : "today"}`};
   return {cls: "hold", tag: "HOLD", why: "no exit rule triggered"};
 }
 
@@ -1817,7 +1848,7 @@ function evalChips(key, sym, R){
     out.push(chip(spy ? spy.chg > (R.tape_filter ?? -.01) * 100 : null, `SPY ${f2(spy?.chg)} > ${((R.tape_filter ?? -.01) * 100).toFixed(0)}%`));
     const veto = (r.news || {}).verdict === "negative";
     out.push(chip(!veto, veto ? "negative news" : "news ok"));
-    out.push(chip(null, `window ${R.entry_after || "09:35"}–${R.entry_cutoff || "11:30"} · flat ${R.flat_at || "15:50"}`));
+    out.push(chip(null, `window ${ptTime(R.entry_after || "09:35")}–${ptTime(R.entry_cutoff || "11:30")} PT · sold by ${ptTime(R.flat_at || "15:50")}`));
   }
   const n = r.news;
   if(n && n.n) out.push(chip(n.verdict === "negative" ? false : null, `news 7d ${n.pos}▲ ${n.neg}▼ of ${n.n}`));
@@ -1826,14 +1857,14 @@ function evalChips(key, sym, R){
 
 function evalLevels(key, p, px, R){
   const cells = [];
-  cells.push(`<div><i>ENTRY</i>${price(p.entry_price)} · ${fmtDate(p.entry_date)}${p.entry_time ? " " + p.entry_time : ""}</div>`);
+  cells.push(`<div><i>ENTRY</i>${price(p.entry_price)} · ${fmtDate(p.entry_date)}${p.entry_time ? " " + ptTime(p.entry_time) + " PT" : ""}</div>`);
   const q = quoteInfo[p.symbol];
   cells.push(`<div><i>LAST</i>${price(px)}${q ? ` · day ${f2(q.chg)}` : ""}</div>`);
   if(p.target_price) cells.push(`<div><i>TARGET</i>${price(p.target_price)} · ${f1((p.target_price / px - 1) * 100)}</div>`);
   if(p.stop_price) cells.push(`<div><i>STOP${p.be_locked ? " (BREAKEVEN)" : ""}</i>${price(p.stop_price)} · ${f1((p.stop_price / px - 1) * 100)}</div>`);
   if(R.be_trigger && !p.be_locked) cells.push(`<div><i>BE LOCK AT</i>${f1(R.be_trigger * 100)} · ${price(p.entry_price * (1 + R.be_trigger))}</div>`);
   if(p.hold_until) cells.push(`<div><i>TIME EXIT</i>${fmtDate(p.hold_until)} · ${Math.max(0, daysBetween(nyDate(), p.hold_until))}d left</div>`);
-  if(key === "daytrade") cells.push(`<div><i>FLAT AT</i>${R.flat_at || "15:50"} ET</div>`);
+  if(key === "daytrade") cells.push(`<div><i>SOLD BY</i>${ptTime(R.flat_at || "15:50")} PT</div>`);
   let bar = "";
   if(p.target_price && p.stop_price && p.target_price > p.stop_price){
     const at = x => Math.max(0, Math.min(100, (x - p.stop_price) / (p.target_price - p.stop_price) * 100));
@@ -1859,7 +1890,7 @@ function evalAction(key, sym, px, siteSold){
 }
 
 function evalRulesLine(key, R){
-  if(key === "daytrade") return `ENTRY day +${(R.min_gap ?? .02) * 100}…+${(R.max_gap ?? .08) * 100}% & last > open & SPY > ${((R.tape_filter ?? -.01) * 100).toFixed(0)}% & no neg news, ${R.entry_after}–${R.entry_cutoff} ET · EXIT +${(R.target_pct * 100).toFixed(1)}% / −${(R.stop_pct * 100).toFixed(1)}% · BE @ +${((R.be_trigger || 0) * 100).toFixed(1)}% · flat ${R.flat_at}`;
+  if(key === "daytrade") return `ENTRY day +${(R.min_gap ?? .02) * 100}…+${(R.max_gap ?? .08) * 100}% & last > open & SPY > ${((R.tape_filter ?? -.01) * 100).toFixed(0)}% & no neg news, ${ptTime(R.entry_after)}–${ptTime(R.entry_cutoff)} PT · EXIT +${(R.target_pct * 100).toFixed(1)}% / −${(R.stop_pct * 100).toFixed(1)}% · BE @ +${((R.be_trigger || 0) * 100).toFixed(1)}% · sold by ${ptTime(R.flat_at)} PT`;
   if(key === "aggressive") return `ENTRY 3M>0 & 6M>0 & 1W −2…+15% & 52W pos ≥55% & no blow-off & SPY pos ≥40% · RANK 0.6·z(3M/vol)+0.4·z(6M/vol) · EXIT +${(R.target_pct * 100).toFixed(0)}% / −${(R.stop_pct * 100).toFixed(0)}% · BE @ +${((R.be_trigger || 0) * 100).toFixed(0)}% · ${R.max_hold_days || "—"}d · 3M ≤0 or pos <35%`;
   if(key === "growth") return `ENTRY 3M,6M,12M >0 & vol ≤45% & 52W pos ≥65% · RANK 0.55·z(6M/vol)+0.25·z(3M/vol)+0.4·pos · EXIT +${(R.target_pct * 100).toFixed(0)}% / −${(R.stop_pct * 100).toFixed(0)}% · 6M/12M ≤0 or pos <45%`;
   const al = R.allocation || {};
@@ -1868,8 +1899,10 @@ function evalRulesLine(key, R){
 
 function renderEval(){
   if(!DATA) return;
+  // remember which stocks you opened, so a live refresh never snaps them shut
+  document.querySelectorAll("#evBody details.evrow").forEach(d => { d.open ? EVAL.expanded.add(d.dataset.row) : EVAL.expanded.delete(d.dataset.row); });
   const today = nyDate(), c = etClock();
-  $("evClock").textContent = new Date().toLocaleTimeString("en-US", {hour: "numeric", minute: "2-digit", timeZone: "America/New_York"}) + " ET";
+  $("evClock").textContent = ptNow() + " PT";
   const spy = quoteInfo.SPY, mk = DATA.market || {};
   const open = c.day > 0 && c.day < 6 && c.mins >= 570 && c.mins < 960;
   let html = EVAL.done ? `<div class="evdone">${EVAL.done}</div>` : "";
@@ -1902,30 +1935,33 @@ function renderEval(){
         const eq = st.equity || 1, w = (px * (p.shares || 1)) / eq * 100, tgt = ((R.allocation || {})[p.symbol] || 0) * 100;
         extra = `<div class="chips">${chip(Math.abs(w - tgt) <= (R.drift || .05) * 100, `weight ${w.toFixed(1)}% vs ${tgt.toFixed(0)}% (${f1(w - tgt).replace("%", "pt")})`)}</div>`;
       }
-      return `<div class="evrow${focus ? " focus" : ""}" id="ev-${key}-${esc(p.symbol)}">
-        <div class="evtop"><span class="sym">${esc(p.symbol)}</span>
+      const open = focus || EVAL.expanded.has(`${key}|${p.symbol}`);
+      return `<details class="evrow${focus ? " focus" : ""}" id="ev-${key}-${esc(p.symbol)}" data-row="${key}|${esc(p.symbol)}" ${open ? "open" : ""}>
+        <summary class="evtop"><span class="sym">${esc(p.symbol)}</span>
           ${sg ? `<span class="sig ${sg.cls}">${sg.tag}</span>` : ""}
-          <span class="pl ${pl >= 0 ? "up" : "down"}">${f2(pl)}</span></div>
+          ${MINE.positions.some(m => m.symbol === p.symbol && m.strategy === key) ? `<span class="sig mine">YOU OWN</span>` : ""}
+          <span class="pl ${pl >= 0 ? "up" : "down"}">${f2(pl)}</span><span class="evchev">▾</span></summary>
         ${sg ? `<div class="gnote" style="margin-top:3px">${esc(sg.why)}</div>` : ""}
         ${key === "longterm" ? `<div class="evgrid"><div><i>ENTRY</i>${price(p.entry_price)} · ${fmtDate(p.entry_date)}</div><div><i>LAST</i>${price(px)}</div></div>` : evalLevels(key, p, px, R)}
         ${key === "longterm" ? extra : `<div class="chips">${evalChips(key, p.symbol, R)}</div>`}
         ${evalAction(key, p.symbol, px, false)}
-      </div>`;
+      </details>`;
     }).join("");
     const soldRows = sold.map(t => {
       const focus = EVAL.key === key && EVAL.focus.has(t.symbol);
-      return `<div class="evrow${focus ? " focus" : ""}">
-        <div class="evtop"><span class="sym">${esc(t.symbol)}</span><span class="sig sell">SOLD ${esc(t.exit_time || "")}</span>
-          <span class="pl ${t.pnl_pct >= 0 ? "up" : "down"}">${f2(t.pnl_pct)}</span></div>
-        <div class="evgrid"><div><i>ENTRY</i>${price(t.entry_price)} · ${esc(t.entry_time || fmtDate(t.entry_date))}</div>
+      const open = focus || EVAL.expanded.has(`sold|${key}|${t.symbol}`);
+      return `<details class="evrow${focus ? " focus" : ""}" data-row="sold|${key}|${esc(t.symbol)}" ${open ? "open" : ""}>
+        <summary class="evtop"><span class="sym">${esc(t.symbol)}</span><span class="sig sell">SOLD ${esc(ptTime(t.exit_time))}${t.exit_time ? " PT" : ""}</span>
+          <span class="pl ${t.pnl_pct >= 0 ? "up" : "down"}">${f2(t.pnl_pct)}</span><span class="evchev">▾</span></summary>
+        <div class="evgrid"><div><i>ENTRY</i>${price(t.entry_price)} · ${t.entry_time ? esc(ptTime(t.entry_time)) + " PT" : fmtDate(t.entry_date)}</div>
           <div><i>EXIT</i>${price(t.exit_price)}</div><div><i>RULE</i>${esc(t.reason)}</div></div>
-        ${evalAction(key, t.symbol, t.exit_price, true)}</div>`;
+        ${evalAction(key, t.symbol, t.exit_price, true)}</details>`;
     }).join("");
     const head = `${pos.length} open${avg != null ? ` · avg ${f1(avg)}` : ""}${sold.length ? ` · ${sold.length} sold today` : ""}`;
     const openIt = !EVAL.key || EVAL.key === key || window.innerWidth > 700;
     html += `<details class="evsec" ${openIt ? "open" : ""}><summary><h3>${STRATS[key].icon} ${esc(stratName(key))}</h3>
       <span class="${avg == null ? "" : avg >= 0 ? "up" : "down"}">${head}</span></summary>
-      <div class="evrules">${evalRulesLine(key, R)}</div>
+      <details class="evrulesbox"><summary>Rules</summary><div class="evrules">${evalRulesLine(key, R)}</div></details>
       ${rows || `<div class="evrow gnote">Nothing open right now.</div>`}${soldRows}</details>`;
   }
   // stocks you track that the site no longer holds
@@ -1934,7 +1970,7 @@ function renderEval(){
   const orphans = MINE.positions.filter(m => !siteHeld.has(m.strategy + "|" + m.symbol) && !soldToday.has(m.strategy + "|" + m.symbol));
   if(orphans.length){
     html += `<details class="evsec" open><summary><h3>👤 Yours only</h3><span>${orphans.length} the site has already sold</span></summary>
-      <div class="evrules">The site sold these earlier — its exit rule fired. Sell yours too, or tick when you have.</div>
+      <div class="evrules" style="font-family:inherit">The site sold these earlier — its exit rule fired. Sell yours too, or tick when you have.</div>
       ${orphans.map(m => { const px = liveQuotes[m.symbol] || m.entry_price, r = (px / m.entry_price - 1) * 100;
         return `<div class="evrow"><div class="evtop"><span class="sym">${esc(m.symbol)}</span><span class="sig sell">SITE SOLD</span>
           <span class="pl ${r >= 0 ? "up" : "down"}">${f2(r)}</span></div>${evalAction(m.strategy, m.symbol, px, false)}</div>`; }).join("")}</details>`;
@@ -1984,7 +2020,7 @@ function evalSave(){
   $("evBody").scrollTop = 0;
 }
 function openEval(opts = {}){
-  EVAL = {focus: new Set(opts.syms || []), key: opts.key || null, act: opts.act || null, done: ""};
+  EVAL = {focus: new Set(opts.syms || []), key: opts.key || null, act: opts.act || null, done: "", expanded: new Set()};
   $("evalView").hidden = false; document.body.classList.add("evalopen");
   $("evBody").innerHTML = "";
   renderEval();

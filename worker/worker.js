@@ -215,6 +215,16 @@ async function deliver(env, sub, message, vapid, report, fetchImpl) {
 
 // ------------------------------------------------------------- notification text
 
+/** "09:35" New York → "6:35 AM" Pacific (always 3 hours behind; both switch
+ *  daylight saving together at 2am, never during trading). */
+export function ptTime(hhmm) {
+  const [h, m] = String(hhmm).split(":").map(Number);
+  if (!isFinite(h) || !isFinite(m)) return String(hhmm);
+  let t = (h * 60 + m - 180 + 1440) % 1440, hh = Math.floor(t / 60);
+  const ap = hh >= 12 ? "PM" : "AM"; hh = hh % 12 || 12;
+  return `${hh}:${String(t % 60).padStart(2, "0")} ${ap}`;
+}
+
 function wants(prefs, strategy) {
   const p = cleanPrefs(prefs);
   return strategy === "daytrade" ? p.daytrade : p.daily;
@@ -260,7 +270,7 @@ export function composeSignalMessages(events) {
           plan = ` Sell plan: ${sgn((e.target / e.price - 1) * 100)} profit target or ${sgn((e.stop / e.price - 1) * 100)} stop.`;
         else if (strategy === "longterm") plan = " Kept for the long run and rebalanced automatically.";
         out.push({strategy, kind, symbols: [e.symbol], title: `🟢 Suggested buy: ${e.symbol}`,
-                  body: `${name} bought ${e.symbol}${e.time ? ` at ${e.time} New York time` : ""}.${plan}`,
+                  body: `${name} bought ${e.symbol}${e.time ? ` at ${ptTime(e.time)} Pacific` : ""}.${plan}`,
                   tag: `buy-${strategy}-${e.symbol}`, url: link({act: "bought", sym: e.symbol, px: e.price})});
       } else {
         const res = typeof e.pnl_pct === "number" ? ` — ${pct(e.pnl_pct)}` : "";
