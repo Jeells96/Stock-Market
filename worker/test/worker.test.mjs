@@ -3,7 +3,7 @@
 // Run: node worker/test/worker.test.mjs
 import assert from "node:assert/strict";
 import {handle, cronTick, composeSignalMessages, positionAlert, validSubscription, cleanPositions,
-        marketOpen, isDue, SITE, profileId, personalize, ptTime} from "../worker.js";
+        marketOpen, isDue, SITE, profileId, personalize, ptTime, buyDigest} from "../worker.js";
 import {runTick, freshState, buildPayload, rotate, daytradeEntry, unitEquity, fund, START} from "../engine.js";
 import {bytesToB64url} from "../webpush.js";
 
@@ -449,6 +449,68 @@ await check("notification times are Pacific", async () => {
   assert.equal(ptTime("09:35"), "6:35 AM"); assert.equal(ptTime("15:50"), "12:50 PM"); assert.equal(ptTime("13:05"), "10:05 AM");
   const [m] = composeSignalMessages([{kind: "buy", strategy: "aggressive", symbol: "NVDA", price: 200, time: "09:35", target: 240, stop: 184, date: "2026-12-28"}]);
   assert.ok(m.body.includes("6:35 AM Pacific"), m.body); assert.ok(!m.body.includes("New York"));
+});
+
+await check("buys bundled every hour; sells still immediate; summary once, then cleared", async () => {
+  const env = await makeEnv();
+  const st = {picks: basePicks({buys: {aggressive: [{symbol: "NVDA", thesis: "t"}, {symbol: "AMD", thesis: "t"}], growth: [{symbol: "KO", thesis: "t"}]}}),
+              prices: {...ETFS, NVDA: {c: 200}, AMD: {c: 100}, KO: {c: 60}}, now: MON("09:31")};
+  await handle(post("/profile", {first: "Jaren", last: "Ells"}), env, net(st));
+  await handle(post("/profile/save", {first: "Jaren", last: "Ells", prefs: {mine: true, daily: true, daytrade: true, buy_every: 60}}), env, net(st));
+  const me = await browserSub();
+  await handle(post("/subscribe", {subscription: me, profile: {first: "Jaren", last: "Ells"}}), env, net(st));
+  await cronTick(env, MON("09:31"), net(st));                         // Nest Egg's first buys → bundled
+  st.pushes = []; st.now = MON("09:35"); await cronTick(env, MON("09:35"), net(st));
+  assert.equal(st.pushes.length, 0, "no buy notifications yet");
+  let q = JSON.parse(env.KV.m.get("state")).buyq["jaren.ells"];
+  assert.deepEqual(q.items.aggressive.sort(), ["AMD", "NVDA"]); assert.deepEqual(q.items.growth, ["KO"]);
+  st.prices.AMD = {c: 90}; st.now = MON("10:00"); await cronTick(env, MON("10:00"), net(st));   // −10%: the machine sells AMD
+  assert.equal(st.pushes.length, 1, "the sell came through right away");
+  st.pushes = []; st.now = MON("10:30"); await cronTick(env, MON("10:30"), net(st));
+  assert.equal(st.pushes.length, 1, "one summary after the hour");
+  assert.ok(!JSON.parse(env.KV.m.get("state")).buyq, "queue cleared");
+  st.pushes = []; st.now = MON("10:35"); await cronTick(env, MON("10:35"), net(st));
+  assert.equal(st.pushes.length, 0, "not sent twice");
+});
+
+await check("Day Trader buys can stay immediate while other buys are bundled", async () => {
+  const env = await makeEnv();
+  const st = {picks: basePicks(), prices: {...ETFS, TSLA: {c: 104, o: 101, pc: 100}}, now: MON("09:31")};
+  await handle(post("/profile", {first: "Jaren", last: "Ells"}), env, net(st));
+  await handle(post("/profile/save", {first: "Jaren", last: "Ells", prefs: {mine: true, daily: false, daytrade: true, buy_every: 390, dt_buys_now: true}}), env, net(st));
+  const me = await browserSub();
+  await handle(post("/subscribe", {subscription: me, profile: {first: "Jaren", last: "Ells"}}), env, net(st));
+  await cronTick(env, MON("09:31"), net(st));
+  st.pushes = []; st.now = MON("09:40"); const r = await cronTick(env, MON("09:40"), net(st));
+  const dtBuys = r.events;
+  assert.ok(dtBuys >= 1, "the day trader bought");
+  assert.equal(st.pushes.length, 1, "and you heard right away");
+  const s2 = JSON.parse(env.KV.m.get("state"));
+  assert.ok(!s2.buyq || !s2.buyq["jaren.ells"] || !s2.buyq["jaren.ells"].items.daytrade, "not bundled");
+});
+
+await check("once-a-day buys arrive after the close; buy_every values are validated", async () => {
+  const env = await makeEnv();
+  const st = {picks: basePicks({buys: {aggressive: [{symbol: "NVDA", thesis: "t"}], growth: []}}), prices: {...ETFS, NVDA: {c: 200}}, now: MON("09:31")};
+  await handle(post("/profile", {first: "Jaren", last: "Ells"}), env, net(st));
+  let j = await (await handle(post("/profile/save", {first: "Jaren", last: "Ells", prefs: {buy_every: 45}}), env, net(st))).json();
+  assert.equal(j.profile.prefs.buy_every, 0, "45 is not an option → right away");
+  await handle(post("/profile/save", {first: "Jaren", last: "Ells", prefs: {mine: true, daily: true, daytrade: false, buy_every: 390}}), env, net(st));
+  const me = await browserSub();
+  await handle(post("/subscribe", {subscription: me, profile: {first: "Jaren", last: "Ells"}}), env, net(st));
+  for (const t of ["09:31", "09:35", "11:00", "15:00"]) { st.now = MON(t); await cronTick(env, MON(t), net(st)); }
+  assert.equal(st.pushes.length, 0, "nothing during the day");
+  st.now = MON("16:05"); await cronTick(env, MON("16:05"), net(st));
+  assert.equal(st.pushes.length, 1, "one summary after the close");
+});
+
+await check("summary text and link: every strategy's buys, opens Evaluation highlighted", async () => {
+  const m = buyDigest({since: "2026-12-28T14:35:00Z", items: {aggressive: ["A", "B", "C", "D", "E", "F", "G"], growth: ["KO"]}});
+  assert.equal(m.title, "🟢 8 new buys since 6:35 AM");
+  assert.ok(m.body.startsWith("Fast Mover: A, B, C, D, E +2 · Steady Climber: KO"), m.body);
+  const u = new URL(m.url);
+  assert.equal(u.searchParams.get("view"), "eval"); assert.equal(u.searchParams.get("buys"), "aggressive:A,B,C,D,E,F,G;growth:KO");
+  assert.equal(buyDigest({since: "2026-12-28T14:35:00Z", items: {}}), null);
 });
 
 console.log(fails ? `\n${fails} FAILURES` : "\nALL ENGINE + WORKER TESTS PASSED");

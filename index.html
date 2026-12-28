@@ -1585,7 +1585,8 @@ function renderGate(){
 const ALERT_KEY = "jsma.alerts.v1";
 function alertState(){ try { return JSON.parse(localStorage.getItem(ALERT_KEY) || "{}"); } catch(e){ return {}; } }
 function setAlertState(v){ try { localStorage.setItem(ALERT_KEY, JSON.stringify(v)); } catch(e){} }
-const DEFAULT_ALERT_PREFS = {mine: true, daytrade: true, daily: true};
+const DEFAULT_ALERT_PREFS = {mine: true, daytrade: true, daily: true, buy_every: 0, dt_buys_now: true};
+const BUY_EVERY_OPTS = [[0, "Right away"], [30, "Every 30 minutes"], [60, "Every hour"], [120, "Every 2 hours"], [390, "Once a day, after the close"]];
 function minePayload(){
   return MINE.positions.map(p => ({id: p.id, strategy: p.strategy, symbol: p.symbol, entry_price: p.entry_price,
                                    target_price: p.target_price, stop_price: p.stop_price, deadline: p.deadline,
@@ -1762,6 +1763,11 @@ function openAlerts(){
     ${tog("prefMine", "Sell alerts for stocks I track", "Checked every few minutes while the market is open", prefs.mine)}
     ${tog("prefDay", "Day Trader buys &amp; sells", "Morning buys, and every sale before the bell", prefs.daytrade)}
     ${tog("prefDaily", "Fast Mover, Steady Climber &amp; Nest Egg", "Busy mornings arrive as one summary per strategy", prefs.daily)}
+    <label class="field" for="prefBuyEvery">Buy notifications</label>
+    <select id="prefBuyEvery">${BUY_EVERY_OPTS.map(([v, t]) => `<option value="${v}" ${+prefs.buy_every === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+    <p class="gnote" style="margin:4px 0 8px">Delayed buys arrive as one summary of everything bought since the last one.
+      <b>Sell notifications always come right away</b> — within the engine's check (every ${DATA?.settings?.interval_min || 5} minutes) — and go out before any buy news.</p>
+    ${tog("prefDtNow", "Day Trader buys still right away", "They're time-sensitive — a day trade can be sold within the hour", prefs.dt_buys_now !== false)}
     <div class="sheetrow">
       <button class="btn2 save" id="alertsOn" type="button">${st.on ? "Save choices" : "Turn on alerts"}</button>
       ${st.on ? `<button class="btn2 cancel" id="alertsTest" type="button">Send a test</button>
@@ -1769,7 +1775,8 @@ function openAlerts(){
     </div>
     <div class="sstatus ${blocked ? "err" : ""}" id="sheetStatus">${blocked ? "Notifications are blocked — turn them on in Settings → Notifications → Adviser." : (st.on ? "Alerts are on for this device." : "")}</div>`,
   () => {
-    const read = () => ({mine: $("prefMine").checked, daytrade: $("prefDay").checked, daily: $("prefDaily").checked});
+    const read = () => ({mine: $("prefMine").checked, daytrade: $("prefDay").checked, daily: $("prefDaily").checked,
+                         buy_every: +$("prefBuyEvery").value, dt_buys_now: $("prefDtNow").checked});
     $("alertsOn").onclick = async () => {
       sheetStatus("Working…");
       try {
@@ -1923,7 +1930,7 @@ function openMine(){
  * holds: entry, last, P/L, distance to target and stop, the breakeven lock,
  * time exit, and each rule's input with pass/fail — so you can see exactly
  * what is saying buy, hold or sell. Tick what you bought or sold; save. */
-let EVAL = {focus: new Set(), key: null, act: null, done: "", expanded: new Set()};
+let EVAL = {focus: new Set(), key: null, act: null, done: "", expanded: new Set(), pairs: new Set()};
 const f1 = v => (v == null || isNaN(v)) ? "—" : `${v >= 0 ? "+" : ""}${(+v).toFixed(1)}%`;
 const f2 = v => (v == null || isNaN(v)) ? "—" : `${v >= 0 ? "+" : ""}${(+v).toFixed(2)}%`;
 const chip = (ok, text) => `<span class="chip ${ok === true ? "ok" : ok === false ? "bad" : "info"}">${ok === true ? "✔ " : ok === false ? "✘ " : ""}${text}</span>`;
@@ -2055,15 +2062,19 @@ function renderEval(){
     <div>RESEARCH<b>${esc(DATA.research_session || "—")}</b></div>
     <div>ENGINE<b>every ${DATA.settings?.interval_min || 5} min</b></div>
   </div>`;
-  if(EVAL.focus.size){
+  if(EVAL.pairs.size){
     const what = EVAL.act === "sold" || EVAL.act === "soldbatch" ? "sold" : EVAL.act ? "bought" : "flagged";
-    html += `<div class="evalert">🔔 This alert: <b>${esc(stratName(EVAL.key))}</b> ${what} <b>${esc([...EVAL.focus].join(", "))}</b> — highlighted below. <button class="hbtn" id="evShow" type="button">Show it</button></div>`;
+    const keys = [...new Set([...EVAL.pairs].map(x => x.split("|")[0]))];
+    const syms = [...EVAL.pairs].map(x => x.split("|")[1]);
+    const who = keys.length === 1 ? `<b>${esc(stratName(keys[0]))}</b> ${what}` : `${keys.length} strategies ${what}`;
+    const list = syms.length > 8 ? `${esc(syms.slice(0, 8).join(", "))} +${syms.length - 8}` : esc(syms.join(", "));
+    html += `<div class="evalert">🔔 This alert: ${who} <b>${list}</b> — highlighted below. <button class="hbtn" id="evShow" type="button">Show ${syms.length > 1 ? "them" : "it"}</button></div>`;
   }
   for(const key of ORDER){
     const st = DATA.strategies[key]; if(!st) continue;
     const R = Object.assign({}, RULE_DEFAULTS[key] || {}, st.rules || {});
     let pos = (st.positions || []).slice();
-    pos.sort((a, b) => (EVAL.focus.has(b.symbol) && EVAL.key === key) - (EVAL.focus.has(a.symbol) && EVAL.key === key)
+    pos.sort((a, b) => isFocus(key, b.symbol) - isFocus(key, a.symbol)
                      || (b.entry_date || "").localeCompare(a.entry_date || ""));
     const pls = pos.map(p => (livePrice(p) / p.entry_price - 1) * 100);
     const avg = pls.length ? pls.reduce((x, y) => x + y, 0) / pls.length : null;
@@ -2071,7 +2082,7 @@ function renderEval(){
     const rows = pos.map(p => {
       const px = livePrice(p), pl = (px / p.entry_price - 1) * 100;
       const sg = key === "longterm" ? null : evalSignal(key, p, px, R);
-      const focus = EVAL.key === key && EVAL.focus.has(p.symbol);
+      const focus = isFocus(key, p.symbol);
       let extra = "";
       if(key === "longterm"){
         const eq = st.equity || 1, w = (px * (p.shares || 1)) / eq * 100, tgt = ((R.allocation || {})[p.symbol] || 0) * 100;
@@ -2093,7 +2104,7 @@ function renderEval(){
       </details>`;
     }).join("");
     const soldRows = sold.map(t => {
-      const focus = EVAL.key === key && EVAL.focus.has(t.symbol);
+      const focus = isFocus(key, t.symbol);
       const open = EVAL.expanded.has(`sold|${key}|${t.symbol}`);
       return `<details class="evrow${focus ? " focus" : ""}" id="ev-${key}-${esc(t.symbol)}" data-row="sold|${key}|${esc(t.symbol)}" ${open ? "open" : ""}>
         <summary class="evtop"><span class="sym">${esc(t.symbol)}</span>
@@ -2168,8 +2179,11 @@ function evalSave(){
   $("evalView").scrollIntoView({block: "start"});
 }
 /** Fresh evaluation: everything collapsed, however it was left. */
+function isFocus(key, sym){ return EVAL.pairs.has(key + "|" + sym); }
 function openEval(opts = {}){
-  EVAL = {focus: new Set(opts.syms || []), key: opts.key || null, act: opts.act || null, done: "", expanded: new Set()};
+  const pairs = new Set(opts.pairs || []);
+  if(opts.key) for(const sym of opts.syms || []) pairs.add(opts.key + "|" + sym);
+  EVAL = {focus: new Set(opts.syms || []), key: opts.key || null, act: opts.act || null, done: "", expanded: new Set(), pairs};
   $("evBody").innerHTML = "";
   collapseBoards();
   renderEval();
@@ -2182,13 +2196,14 @@ function collapseBoards(){
 }
 /** The alert banner's "Show it": open that strategy and stock, scroll to it. */
 function evalShowFocus(){
-  if(!EVAL.key || !EVAL.focus.size) return;
-  const sec = document.querySelector(`#evBody details[data-row="sec|${EVAL.key}"]`);
-  if(sec) sec.open = true;
+  if(!EVAL.pairs.size) return;
   let first = null;
-  for(const sym of EVAL.focus){
-    const row = document.getElementById(`ev-${EVAL.key}-${sym}`);
-    if(row){ row.open = true; first = first || row; }
+  for(const pr of EVAL.pairs){
+    const [key, sym] = pr.split("|");
+    const sec = document.querySelector(`#evBody details[data-row="sec|${key}"]`);
+    if(sec) sec.open = true;
+    const row = document.getElementById(`ev-${key}-${sym}`);
+    if(row){ if(EVAL.pairs.size <= 3) row.open = true; first = first || row; }   // many at once: open the sections, keep rows tidy
   }
   if(first) setTimeout(() => first.scrollIntoView({block: "center", behavior: "smooth"}), 30);
 }
@@ -2205,9 +2220,14 @@ function handleLink(href){
   if(!ORDER.includes(key)) key = null;
   const sym = (u.searchParams.get("sym") || "").toUpperCase();
   const syms = (u.searchParams.get("syms") || sym).split(",").map(x => x.trim().toUpperCase()).filter(x => /^[A-Z][A-Z0-9.\-]{0,9}$/.test(x));
+  const okSym = x => /^[A-Z][A-Z0-9.\-]{0,9}$/.test(x);
+  const pairs = (u.searchParams.get("buys") || "").split(";").flatMap(part => {
+    const [k, list] = part.split(":");
+    return ORDER.includes(k) ? (list || "").split(",").map(x => x.trim().toUpperCase()).filter(okSym).map(x => k + "|" + x) : [];
+  });
   closeSheet();
   lastLinkAt = Date.now();
-  openEval({key, syms, act});
+  openEval({key, syms, act, pairs});
   try { history.replaceState(null, "", location.pathname); } catch(e){}
 }
 if("serviceWorker" in navigator && navigator.serviceWorker.addEventListener){

@@ -43,7 +43,10 @@ const MAX_SUBS = 50, MAX_POSITIONS = 200, MAX_PROFILES = 50, MAX_CLOSED = 150;
 // requests; 3 pushes (~1.5 ms CPU each) keep even a busy run near half the 10 ms CPU cap.
 // 24 quotes also leaves the shared Finnhub key (60/min) room for the site's ticker.
 const QUOTE_BUDGET = 24, PUSH_BUDGET = 3;
-const DEFAULT_PREFS = {mine: true, daytrade: true, daily: true};
+const DEFAULT_PREFS = {mine: true, daytrade: true, daily: true, buy_every: 0, dt_buys_now: true};
+// buy notifications: 0 = right away, or bundled every N minutes; 390 = once a
+// day, after the close. Sells are never bundled.
+export const BUY_EVERY = [0, 30, 60, 120, 390];
 
 // ------------------------------------------------------------- utilities
 
@@ -82,7 +85,8 @@ export function validSubscription(s) {
 
 function cleanPrefs(p) {
   const out = {...DEFAULT_PREFS};
-  for (const k of Object.keys(DEFAULT_PREFS)) if (p && typeof p[k] === "boolean") out[k] = p[k];
+  for (const k of Object.keys(DEFAULT_PREFS)) if (p && typeof p[k] === "boolean" && typeof DEFAULT_PREFS[k] === "boolean") out[k] = p[k];
+  if (p && BUY_EVERY.includes(Number(p.buy_every))) out.buy_every = Number(p.buy_every);
   return out;
 }
 
@@ -231,6 +235,24 @@ function wants(prefs, strategy) {
   return strategy === "daytrade" ? p.daytrade : p.daily;
 }
 
+/** One summary of the buys collected since `q.since`. */
+export function buyDigest(q) {
+  const parts = [], pairs = [];
+  let n = 0;
+  for (const k of ["daytrade", "aggressive", "growth", "longterm"]) {
+    const syms = (q.items || {})[k] || [];
+    if (!syms.length) continue;
+    n += syms.length;
+    parts.push(`${NAMES[k]}: ${syms.slice(0, 5).join(", ")}${syms.length > 5 ? ` +${syms.length - 5}` : ""}`);
+    pairs.push(`${k}:${syms.join(",")}`);
+  }
+  if (!n) return null;
+  const t = nyParts(new Date(q.since));
+  return {kind: "digest", title: `🟢 ${n} new buy${n === 1 ? "" : "s"} since ${ptTime(t.hhmm)}`,
+          body: parts.join(" · ") + ". Tap to see them and mark what you bought.",
+          tag: `digest-${t.date}`, url: `${SITE}?${new URLSearchParams({view: "eval", act: "batch", buys: pairs.join(";")})}`};
+}
+
 /** One notification per trade — or one summary when a strategy makes more
  *  than three moves at once (a one-share-of-everything morning can be 40). */
 export function composeSignalMessages(events) {
@@ -363,6 +385,7 @@ export async function cronTick(env, now = new Date(), fetchImpl = fetch, {force 
 
   // notifications: queued leftovers first, then this tick's trades
   const vapid = vapidFrom(env);
+  let buyqChanged = false;
   const queued = state.outbox || [];
   const messages = [...queued, ...composeSignalMessages(events)];
   state.outbox = [];
@@ -404,8 +427,9 @@ export async function cronTick(env, now = new Date(), fetchImpl = fetch, {force 
       if (!fits(o)) { state.outbox.push(m); continue; }
       if (await toOwner(o, m) && m.pos) { (await alertedFor(o.owner))[m.pos] = "model-sell"; alertedChanged = true; report.alerts++; }
     }
-    // 2. the machine's buys and sells, for everyone who wants that strategy
-    for (const m of messages.filter((m) => !m.owner)) {
+    // 2. the machine's sells (and rebalances), for everyone who wants that strategy.
+    //    Everything that says SELL goes out before any buy news.
+    for (const m of messages.filter((m) => !m.owner && m.kind !== "buy")) {
       const targets = owners.filter((o) => wants(o.rec.prefs, m.strategy) &&
         !(m.kind === "sell" && (m.symbols || []).length === 1 && covered.has(`${o.owner}|${m.strategy}|${m.symbols[0]}`)));
       if (!targets.length) continue;
@@ -435,11 +459,51 @@ export async function cronTick(env, now = new Date(), fetchImpl = fetch, {force 
       for (const k of Object.keys(allAlerted)) if (!Object.keys(allAlerted[k]).length) delete allAlerted[k];
       await env.KV.put("alerted", JSON.stringify(allAlerted));
     }
+    // 4. the machine's buys: right away for those who want that, otherwise
+    //    collected into one summary per person (kept in state, which a buy
+    //    already rewrites — so bundling costs no extra storage writes)
+    state.buyq ||= {};
+    const qBefore = JSON.stringify(state.buyq);
+    for (const m of messages.filter((m) => !m.owner && m.kind === "buy")) {
+      const now_ = [], later = [];
+      for (const o of owners) {
+        if (!wants(o.rec.prefs, m.strategy)) continue;
+        if (m.only) { if (m.only.includes(o.owner)) now_.push(o); continue; }
+        const pr = cleanPrefs(o.rec.prefs);
+        (pr.buy_every === 0 || (m.strategy === "daytrade" && pr.dt_buys_now) ? now_ : later).push(o);
+      }
+      for (const o of later) {
+        const q = (state.buyq[o.owner] ||= {since: now.toISOString(), items: {}});
+        const list = (q.items[m.strategy] ||= []);
+        for (const sym of m.symbols || []) if (!list.includes(sym)) list.push(sym);
+      }
+      if (!now_.length) continue;
+      if (report.pushes + now_.reduce((n, o) => n + o.subs.length, 0) > PUSH_BUDGET) {
+        state.outbox.push({...m, only: now_.map((o) => o.owner)}); continue;   // retry only for them
+      }
+      for (const o of now_) await toOwner(o, m);
+    }
+    // 5. send the summaries that are due
+    for (const [owner, q] of Object.entries(state.buyq)) {
+      const o = owners.find((x) => x.owner === owner);
+      if (!o) { delete state.buyq[owner]; continue; }                   // alerts turned off
+      const every = cleanPrefs(o.rec.prefs).buy_every;
+      const sinceNy = nyParts(new Date(q.since));
+      const due_ = every === 0 ||
+        (every === 390 ? (ny.mins >= CLOSE || sinceNy.date !== ny.date)
+                       : now - new Date(q.since) >= every * 60000 - 150000 || ny.mins >= CLOSE || sinceNy.date !== ny.date);
+      if (!due_ || !fits(o)) continue;
+      const msg = buyDigest(q);
+      if (!msg) { delete state.buyq[owner]; continue; }
+      if (await toOwner(o, msg)) delete state.buyq[owner];
+    }
+    if (!Object.keys(state.buyq).length) delete state.buyq;
+    buyqChanged = JSON.stringify(state.buyq || {}) !== qBefore;
   } else {
     state.outbox = [];
   }
   state.outbox = state.outbox.slice(-20);
-  const outboxChanged = queued.length || state.outbox.length;
+  const outboxChanged = queued.length || state.outbox.length || buyqChanged;
 
   if (trades._changed) { delete trades._changed; await env.KV.put("trades", JSON.stringify(trades)); report.wrote_trades = true; }
   if (dirty || outboxChanged) { await env.KV.put("state", JSON.stringify(state)); report.wrote_state = true; }
