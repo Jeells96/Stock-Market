@@ -54,7 +54,7 @@
   :root{--safe-top:env(safe-area-inset-top,0px)}
   .ticker-bar{position:sticky;top:0;z-index:50;margin:0 -16px;background:#08111f;border-bottom:1px solid var(--line-strong);overflow:hidden;
     height:calc(42px + var(--safe-top));padding-top:var(--safe-top);box-sizing:border-box;
-    contain:paint;isolation:isolate;-webkit-backface-visibility:hidden;backface-visibility:hidden;transform:translateZ(0);display:flex;align-items:center;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
+    display:flex;align-items:center;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
   /* opaque + above the track, so scrolling items disappear cleanly behind it
      instead of showing a stray price/percentage under the badge */
   .ticker-label{flex-shrink:0;padding:0 14px;height:100%;display:flex;align-items:center;background:linear-gradient(90deg,var(--gold-dim),#2a2416);border-right:1px solid var(--line);font-family:'Cormorant Garamond',serif;font-weight:700;font-size:14px;color:#08111f;letter-spacing:.18em;text-transform:uppercase;position:relative;z-index:2}
@@ -337,8 +337,7 @@
     padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--gold);background:#08111f;font-size:12px;color:var(--cream)}
   .evfoot[hidden]{display:none}
   .hdrbtns{position:sticky;top:calc(42px + var(--safe-top));z-index:46;margin:-12px -16px 14px !important;padding:8px 16px;
-    background:#0a1628;border-bottom:1px solid var(--line);box-shadow:0 6px 14px rgba(0,0,0,.45);
-    -webkit-backface-visibility:hidden;backface-visibility:hidden;transform:translateZ(0)}
+    background:#0a1628;border-bottom:1px solid var(--line);box-shadow:0 6px 14px rgba(0,0,0,.45)}
   .hdrbtns{flex-wrap:nowrap !important}
   .hdrbtns .hbtn{flex:none}
   .hbtn.mineb{flex:1 1 auto !important;max-width:240px;border-color:var(--gold);color:var(--gold);font-weight:700}
@@ -467,6 +466,14 @@
   .pickrow b{font-family:'Cormorant Garamond',serif;font-size:18px;color:#fff}
   .sheetcard select,.sheetcard input[type=password],.sheetcard input[type=number]{font-family:inherit;font-size:15px;width:100%;padding:10px 12px;border-radius:8px;
     background:rgba(8,17,31,.7);border:1px solid var(--line-strong);color:#fff}
+  /* ticker + buttons are FIXED to the screen (not sticky): iPhone redraws
+     sticky bars mid-scroll, which made the ticker jitter and overlap */
+  #topbar{position:fixed;top:0;left:0;right:0;z-index:50;background:#0a1628;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+  #topbar .ticker-bar{position:relative;top:auto;margin:0 !important;box-shadow:none}
+  #topbar .hdrbtns{position:static;margin:0 auto !important;max-width:860px;box-sizing:border-box;padding:8px 16px;box-shadow:none;border-bottom:0}
+  #topspace{height:calc(99px + var(--safe-top))}
+  html{scroll-padding-top:calc(110px + var(--safe-top))}
+  @media (max-width:600px){ #topbar .hdrbtns{padding:8px 12px} }
 </style>
 </head>
 <body data-palette="#c026d3,#ea580c,#16a34a,#0284c7">
@@ -474,19 +481,22 @@
 <div id="gate"><div class="gatecard" id="gateCard"></div></div>
 <div class="sheet" id="sheet" hidden><div class="sheetcard"><button class="sheetx" id="sheetX" type="button" aria-label="Close">×</button><div id="sheetBody"></div></div></div>
 
+<div id="topbar">
 <div class="ticker-bar">
   <div class="ticker-label"><span class="dot"></span>Live</div>
   <div class="ticker-track" id="tickerTrack"></div>
 </div>
-
-<h1>Stock Market Adviser</h1>
-<p class="statusline" id="statusline">Loading…</p>
 <div class="hdrbtns" id="hdrbtns">
   <button class="hbtn mineb" id="btnMine" type="button">📌 My positions <b id="mineCount">0</b></button>
   <button class="hbtn" id="btnAlerts" type="button" aria-label="Alerts">🔔</button>
   <button class="hbtn" id="btnSettings" type="button" aria-label="Settings">⚙️</button>
   <button class="hbtn" id="btnProfile" type="button" hidden>👤</button>
 </div>
+</div>
+<div id="topspace"></div>
+
+<h1>Stock Market Adviser</h1>
+<p class="statusline" id="statusline">Loading…</p>
 <div id="mineAlarm"></div>
 
 <section class="evalview" id="evalView">
@@ -2255,6 +2265,9 @@ window.addEventListener("resize", ()=>{ if(DATA) drawChart(currentTab); });
 // shrink the sticky strategy switcher once it pins under the ticker. Reading
 // the pinned rect is reliable; offsetTop is not, because a sticky element
 // reports its shifted position once it sticks.
+// keep the page content starting just below the fixed top bar
+(() => { const sync = () => { $("topspace").style.height = $("topbar").offsetHeight + "px"; };
+  sync(); if(window.ResizeObserver) new ResizeObserver(sync).observe($("topbar")); window.addEventListener("resize", sync); })();
 window.addEventListener("scroll", ()=>{
   const el = $("tabs");
   if(el) el.classList.toggle("stuck", el.getBoundingClientRect().top <= 43);
