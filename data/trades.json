@@ -1,1 +1,46 @@
-{}
+{
+ "daytrade": [
+  {
+   "id": "daytrade:ASTS:2026-12-29:10:15>2026-12-29:11:10",
+   "symbol": "ASTS",
+   "shares": 1,
+   "entry_date": "2026-12-29",
+   "entry_time": "10:15",
+   "entry_price": 27.6776,
+   "exit_date": "2026-12-29",
+   "exit_time": "11:10",
+   "exit_price": 27.0529,
+   "raw_exit_price": 27.08,
+   "pnl_pct": -2.26,
+   "reason": "stop loss"
+  },
+  {
+   "id": "daytrade:RKLB:2026-12-29:10:20>2026-12-29:11:25",
+   "symbol": "RKLB",
+   "shares": 1,
+   "entry_date": "2026-12-29",
+   "entry_time": "10:20",
+   "entry_price": 56.3062,
+   "exit_date": "2026-12-29",
+   "exit_time": "11:25",
+   "exit_price": 54.995,
+   "raw_exit_price": 55.05,
+   "pnl_pct": -2.33,
+   "reason": "stop loss"
+  },
+  {
+   "id": "daytrade:AMC:2026-12-29:10:40>2026-12-29:13:00",
+   "symbol": "AMC",
+   "shares": 1,
+   "entry_date": "2026-12-29",
+   "entry_time": "10:40",
+   "entry_price": 3.8939,
+   "exit_date": "2026-12-29",
+   "exit_time": "13:00",
+   "exit_price": 3.8062,
+   "raw_exit_price": 3.81,
+   "pnl_pct": -2.25,
+   "reason": "stop loss"
+  }
+ ]
+}
