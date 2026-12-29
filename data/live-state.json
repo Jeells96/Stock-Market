@@ -1,8 +1,8 @@
 {
  "version": 2,
  "engine": "cloudflare-worker",
- "generated_at_utc": "2026-12-28T21:39:39.263Z",
- "last_tick": "2026-12-28T21:35:00.075Z",
+ "generated_at_utc": "2026-12-29T04:27:47.840Z",
+ "last_tick": "2026-12-28T22:30:00.085Z",
  "as_of_date": "2026-12-28",
  "inception_date": "2026-12-28",
  "starting_capital": 10000,
@@ -1835,12 +1835,24 @@
   }
  },
  "equity_curves": {
-  "dates": [],
-  "daytrade": [],
-  "aggressive": [],
-  "growth": [],
-  "longterm": [],
-  "benchmark": []
+  "dates": [
+   "2026-12-28"
+  ],
+  "daytrade": [
+   10000
+  ],
+  "aggressive": [
+   10049.76
+  ],
+  "growth": [
+   9971.71
+  ],
+  "longterm": [
+   10023.56
+  ],
+  "benchmark": [
+   10030.15
+  ]
  },
  "tuning": {
   "reviews": 0,
