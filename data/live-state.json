@@ -1,7 +1,7 @@
 {
  "version": 2,
  "engine": "cloudflare-worker",
- "generated_at_utc": "2026-12-30T02:41:23.590Z",
+ "generated_at_utc": "2026-12-30T07:04:00.044Z",
  "last_tick": "2026-12-29T22:30:00.071Z",
  "as_of_date": "2026-12-29",
  "inception_date": "2026-12-28",
@@ -1769,7 +1769,7 @@
      "be_locked": false,
      "hold_until": null,
      "thesis": "A confirmed climb: up 17% over six months and 18% over the year, trading 86% of the way up its 52-week range with moderate (35%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks.",
-     "is_new": true
+     "is_new": false
     },
     {
      "symbol": "VZ",
@@ -1786,7 +1786,7 @@
      "be_locked": false,
      "hold_until": null,
      "thesis": "A confirmed climb: up 10% over six months and 27% over the year, trading 97% of the way up its 52-week range with moderate (30%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks.",
-     "is_new": true
+     "is_new": false
     },
     {
      "symbol": "WMT",
@@ -1803,7 +1803,7 @@
      "be_locked": false,
      "hold_until": null,
      "thesis": "A confirmed climb: up 4% over six months and 12% over the year, trading 67% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks.",
-     "is_new": true
+     "is_new": false
     }
    ],
    "recent_trades": [],
