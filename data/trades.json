@@ -41,6 +41,78 @@
    "raw_exit_price": 3.81,
    "pnl_pct": -2.25,
    "reason": "stop loss"
+  },
+  {
+   "id": "daytrade:RGTI:2026-12-30:10:00>2026-12-30:10:20",
+   "symbol": "RGTI",
+   "shares": 1,
+   "entry_date": "2026-12-30",
+   "entry_time": "10:00",
+   "entry_price": 10.8608,
+   "exit_date": "2026-12-30",
+   "exit_time": "10:20",
+   "exit_price": 10.5994,
+   "raw_exit_price": 10.61,
+   "pnl_pct": -2.41,
+   "reason": "stop loss"
+  },
+  {
+   "id": "daytrade:DDOG:2026-12-30:11:00>2026-12-30:13:15",
+   "symbol": "DDOG",
+   "shares": 1,
+   "entry_date": "2026-12-30",
+   "entry_time": "11:00",
+   "entry_price": 208.248,
+   "exit_date": "2026-12-30",
+   "exit_time": "13:15",
+   "exit_price": 202.9169,
+   "raw_exit_price": 203.12,
+   "pnl_pct": -2.56,
+   "reason": "stop loss"
+  },
+  {
+   "id": "daytrade:IONQ:2026-12-30:10:50>2026-12-30:13:45",
+   "symbol": "IONQ",
+   "shares": 1,
+   "entry_date": "2026-12-30",
+   "entry_time": "10:50",
+   "entry_price": 33.2732,
+   "exit_date": "2026-12-30",
+   "exit_time": "13:45",
+   "exit_price": 34.2257,
+   "raw_exit_price": 34.26,
+   "pnl_pct": 2.86,
+   "reason": "profit target +3%"
+  },
+  {
+   "id": "daytrade:NET:2026-12-30:10:55>2026-12-30:13:50",
+   "symbol": "NET",
+   "shares": 1,
+   "entry_date": "2026-12-30",
+   "entry_time": "10:55",
+   "entry_price": 427.4971,
+   "exit_date": "2026-12-30",
+   "exit_time": "13:50",
+   "exit_price": 417.7219,
+   "raw_exit_price": 418.14,
+   "pnl_pct": -2.29,
+   "reason": "stop loss"
+  }
+ ],
+ "growth": [
+  {
+   "id": "growth:GE:2026-12-28:11:25>2026-12-30:09:30",
+   "symbol": "GE",
+   "shares": 1,
+   "entry_date": "2026-12-28",
+   "entry_time": "11:25",
+   "entry_price": 358.9494,
+   "exit_date": "2026-12-30",
+   "exit_time": "09:30",
+   "exit_price": 354.3327,
+   "raw_exit_price": 354.51,
+   "pnl_pct": -1.29,
+   "reason": "trend broke \u2014 its 6-month climb turned negative"
   }
  ]
 }
