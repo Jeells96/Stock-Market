@@ -1,7 +1,7 @@
 {
  "version": 2,
  "engine": "cloudflare-worker",
- "generated_at_utc": "2026-12-31T02:40:54.047Z",
+ "generated_at_utc": "2026-12-31T07:04:16.610Z",
  "last_tick": "2026-12-30T22:30:00.063Z",
  "as_of_date": "2026-12-30",
  "inception_date": "2026-12-28",
@@ -625,7 +625,7 @@
      "be_locked": false,
      "hold_until": "2027-01-20",
      "thesis": "Up 17% over three months and 40% over six, sitting 100% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+3.9% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless.",
-     "is_new": true
+     "is_new": false
     },
     {
      "symbol": "CRWD",
@@ -642,7 +642,7 @@
      "be_locked": false,
      "hold_until": "2027-01-20",
      "thesis": "Up 3% over three months and 54% over six, sitting 94% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+1.2% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless.",
-     "is_new": true
+     "is_new": false
     }
    ],
    "recent_trades": [],
@@ -1907,7 +1907,7 @@
      "be_locked": false,
      "hold_until": null,
      "thesis": "A confirmed climb: up 29% over six months and 50% over the year, trading 77% of the way up its 52-week range with moderate (30%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks.",
-     "is_new": true
+     "is_new": false
     },
     {
      "symbol": "CB",
@@ -1924,7 +1924,7 @@
      "be_locked": false,
      "hold_until": null,
      "thesis": "A confirmed climb: up 9% over six months and 16% over the year, trading 78% of the way up its 52-week range with moderate (19%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks.",
-     "is_new": true
+     "is_new": false
     }
    ],
    "recent_trades": [
