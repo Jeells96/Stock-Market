@@ -18,7 +18,7 @@
   /* ============ Four tabs, old navy-and-gold soul ============ */
   :root{
     --navy-deep:#0a1628; --navy:#0f1f3d; --navy-mid:#162b52;
-    --gold:#c9a961; --gold-bright:#e6c878; --gold-dim:#8a7340;
+    --gold:#c9a961; --gold-bright:#e6c878; --gold-dim:#ab925a; --gold-deep:#8a7340;
     --ivory:#f4ead5; --cream:#e8dcc0;
     --up:#4ade80; --down:#f87171;
     --line:rgba(201,169,97,0.25); --line-strong:rgba(201,169,97,0.55);
@@ -57,7 +57,7 @@
     display:flex;align-items:center;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
   /* opaque + above the track, so scrolling items disappear cleanly behind it
      instead of showing a stray price/percentage under the badge */
-  .ticker-label{flex-shrink:0;padding:0 14px;height:100%;display:flex;align-items:center;background:linear-gradient(90deg,var(--gold-dim),#2a2416);border-right:1px solid var(--line);font-family:'Cormorant Garamond',serif;font-weight:700;font-size:14px;color:#08111f;letter-spacing:.18em;text-transform:uppercase;position:relative;z-index:2}
+  .ticker-label{flex-shrink:0;padding:0 14px;height:100%;display:flex;align-items:center;background:linear-gradient(90deg,var(--gold-deep),#2a2416);border-right:1px solid var(--line);font-family:'Cormorant Garamond',serif;font-weight:700;font-size:14px;color:#08111f;letter-spacing:.18em;text-transform:uppercase;position:relative;z-index:2}
   .ticker-label .dot{width:6px;height:6px;border-radius:50%;background:#dc2626;margin-right:8px;box-shadow:0 0 8px #dc2626;animation:pulse 1.6s infinite}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
   .ticker-track{display:flex;animation:scroll 90s linear infinite;flex-shrink:0;will-change:transform;
@@ -145,10 +145,10 @@
   .hsym{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:#fff}
   .hpnl{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
   .hcell{display:flex;flex-direction:column;gap:1px;line-height:1.35}
-  .hlab{color:var(--gold-dim);font-size:10.5px;letter-spacing:.04em}
+  .hlab{color:var(--gold-dim);font-size:11px;letter-spacing:.04em}
   .hprose{grid-column:1/-1;font-size:12.5px;line-height:1.6;color:var(--cream);padding:4px 2px 2px;cursor:default}
   @media(max-width:700px){
-    .hrow{font-size:10.5px;gap:6px;padding:8px 2px}
+    .hrow{font-size:11px;gap:6px;padding:8px 2px}
     .hsym{font-size:14px}
     .hprose{font-size:11px}
   }
@@ -173,7 +173,7 @@
   .brank{position:absolute;top:9px;right:11px;font-size:11px;color:var(--gold-dim)}
   .bsym{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:#fff;display:block;line-height:1.1}
   .bpx{font-size:13px;color:var(--ivory)}
-  .bstamp{display:block;font-size:10px;color:var(--gold-dim)}
+  .bstamp{display:block;font-size:11px;color:var(--gold-dim)}
   .bstamp.live{color:var(--up)}
   .bnums{font-size:12px;color:var(--cream);line-height:1.5}
   .bnums b{color:#fff}
@@ -183,7 +183,7 @@
   .bwhy{font-size:11px;color:var(--cream);line-height:1.4}
   .bside{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:auto}
   .bpnl{display:block;font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:700;margin:2px 0}
-  .taphint{font-size:9.5px;color:var(--gold-dim);letter-spacing:.06em;text-transform:uppercase;
+  .taphint{font-size:11px;color:var(--gold-dim);letter-spacing:.06em;text-transform:uppercase;
     margin-top:2px;text-align:center}
   .bdetail{border-top:1px solid var(--line);padding-top:8px;font-size:11.5px;line-height:1.5;
     color:var(--cream);cursor:default}
@@ -192,7 +192,7 @@
   .newslist{list-style:none;margin:0 0 7px;padding:0}
   .newslist li{margin:0 0 4px;font-size:11px;line-height:1.4}
   .newslist .nup{color:var(--up)} .newslist .ndown{color:var(--down)}
-  .newslist .nsrc{color:var(--gold-dim);font-size:10px}
+  .newslist .nsrc{color:var(--gold-dim);font-size:11px}
   .bignum.up{color:var(--up)} .bignum.down{color:var(--down)}
   /* phones: keep three across, shrink everything. The long explanatory lines
      collapse into the tap-open detail so a card stays roughly square instead
@@ -202,19 +202,19 @@
     .bcard{padding:8px 7px 6px;gap:4px;border-radius:6px}
     .bsym{font-size:16px}
     .bpx{font-size:12px}
-    .bstamp{font-size:9.5px}
-    .bnums{font-size:10.5px;line-height:1.45}
-    .gapnote{font-size:9.5px}
-    .breason{font-size:10.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .bstamp{font-size:11px}
+    .bnums{font-size:11px;line-height:1.45}
+    .gapnote{font-size:11px}
+    .breason{font-size:11px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
     .bcard .bside > .bwhy{display:none}          /* lives in the tap-open detail */
     .bdetail .bwhy{display:block}
-    .brank{font-size:9px;top:5px;right:7px}
-    .chip{font-size:9px;padding:3px 5px;letter-spacing:.02em;white-space:nowrap}
+    .brank{font-size:11px;top:5px;right:7px}
+    .chip{font-size:11px;padding:3px 5px;letter-spacing:.02em;white-space:nowrap}
     .chip.cgap{white-space:normal;line-height:1.3}
-    .ibought{font-size:10px;padding:6px 4px;line-height:1.2;white-space:nowrap;width:100%}
-    .btn2{font-size:10.5px;padding:6px 9px}
+    .ibought{font-size:11px;padding:6px 4px;line-height:1.2;white-space:nowrap;width:100%}
+    .btn2{font-size:11px;padding:6px 9px}
     .bpnl{font-size:15px}
-    .bdetail{font-size:10.5px}
+    .bdetail{font-size:11px}
     .taphint{font-size:8px}
     .buyform label{font-size:11px}
     .buyform input{width:100%;max-width:120px;font-size:12px;padding:5px 7px}
@@ -281,7 +281,7 @@
   /* ---- by the numbers ---- */
   .progrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
   .procell{background:rgba(8,17,31,0.5);border:1px solid var(--line);border-radius:6px;padding:10px 12px;cursor:help}
-  .procell .k{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:2px}
+  .procell .k{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:2px}
   .procell .v{font-size:19px;color:#fff;font-weight:600}
 
   /* ---- chart ---- */
@@ -307,8 +307,8 @@
     .tabs.stuck{grid-template-columns:repeat(4,1fr)}
     .tabs.stuck .tabbtn{padding:6px 2px;gap:3px;flex-direction:column}
     .tabs.stuck .tabbtn .icon{font-size:13px}
-    .tabs.stuck .tabbtn .name{font-size:10px;font-family:inherit;letter-spacing:-0.2px}
-    .tabs.stuck .tabbtn .val{font-size:10px}
+    .tabs.stuck .tabbtn .name{font-size:11px;font-family:inherit;letter-spacing:-0.2px}
+    .tabs.stuck .tabbtn .val{font-size:11px}
   }
   /* ---- install-only gate ---- */
   #gate{display:none}
@@ -373,7 +373,7 @@
   .evfoot .btn2{min-width:110px}
   .evfoot .btn2:disabled{opacity:.4}
   .evmkt{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin-bottom:12px}
-  .evmkt div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:9.5px;letter-spacing:.05em;color:var(--gold-dim)}
+  .evmkt div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:11px;letter-spacing:.05em;color:var(--gold-dim)}
   .evmkt div b{display:block;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#fff;margin-top:2px;letter-spacing:0}
   .evalert{border:1px solid var(--gold);background:rgba(201,168,92,.08);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;color:var(--ivory)}
   .evsec{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
@@ -391,6 +391,7 @@
   .evrow[open] .evchev{transform:rotate(180deg)}
   .sig.mine{background:#3b2f0b;color:var(--gold)}
   .evrulesbox{padding:0 14px 8px}
+  .evrulesbox>summary{padding:10px 0;cursor:pointer}
   .evrulesbox > summary{cursor:pointer;font-size:11px;color:var(--gold-dim);letter-spacing:.05em;list-style:none}
   .evrulesbox > summary::-webkit-details-marker{display:none}
   .evrulesbox > summary::before{content:"▸ "}
@@ -402,27 +403,29 @@
   .evtop .pl{margin-left:auto;margin-right:2px;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;flex:none}
   .evtop .sig{flex:none}
   .evtop .evchev{flex:none}
-  .evmeta{display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden;line-height:1.25;
-    font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--cream)}
+  .evmeta{display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden;line-height:1.15;max-height:44px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--cream)}
   .evmeta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* an older buy ("12/28 6:35a · $215.96") wraps to a second line instead of losing its price */
+  .evmeta span:first-child{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.1}
   .evmeta span + span{color:var(--gold-dim)}
-  .owndot{color:var(--gold);font-size:10px;vertical-align:super;margin-left:2px}
+  .owndot{color:var(--gold);font-size:11px;vertical-align:super;margin-left:2px}
   .evalert .hbtn{margin-left:6px;padding:4px 10px;font-size:11px}
-  .sig{font-size:10px;font-weight:700;letter-spacing:.06em;padding:3px 7px;border-radius:5px;font-family:'JetBrains Mono',monospace}
+  .sig{font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 7px;border-radius:5px;font-family:'JetBrains Mono',monospace}
   .sig.hold{background:#1e293b;color:#cbd5e1}.sig.new{background:#14532d;color:#86efac}
   .sig.sell{background:#7f1d1d;color:#fecaca}.sig.warn{background:#713f12;color:#fde68a}.sig.good{background:#064e3b;color:#6ee7b7}
   .evgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:4px 12px;margin:8px 0 6px;
     font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--cream)}
-  .evgrid i{font-style:normal;color:var(--gold-dim);display:block;font-size:10px;letter-spacing:.05em}
+  .evgrid i{font-style:normal;color:var(--gold-dim);display:block;font-size:11px;letter-spacing:.05em}
   .evbar{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#7f1d1d,#334155 45%,#334155 55%,#064e3b);margin:8px 0 4px}
   .evbar b{position:absolute;top:-4px;width:3px;height:14px;background:#fff;border-radius:2px;transform:translateX(-1px)}
-  .evbar small{position:absolute;top:8px;font-size:9px;color:var(--gold-dim);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+  .evbar small{position:absolute;top:8px;font-size:11px;color:var(--gold-dim);font-family:'JetBrains Mono',monospace;white-space:nowrap}
   .chips{display:flex;flex-wrap:wrap;gap:5px;margin:14px 0 4px}
-  .chip{text-transform:none;letter-spacing:0;max-width:100%;white-space:normal;line-height:1.35;font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:3px 7px;border-radius:5px;border:1px solid var(--line-strong);color:var(--cream)}
+  .chip{text-transform:none;letter-spacing:0;max-width:100%;white-space:normal;line-height:1.35;font-family:'JetBrains Mono',monospace;font-size:11px;padding:3px 7px;border-radius:5px;border:1px solid var(--line-strong);color:var(--cream)}
   .chip.ok{border-color:#065f46;color:#6ee7b7}.chip.bad{border-color:#991b1b;color:#fca5a5}.chip.info{color:var(--gold-dim)}
   .evact{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:var(--ivory);flex-wrap:wrap}
   .evact label{display:flex;align-items:center;gap:7px;cursor:pointer}
-  .evact input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
+  .evact input[type=checkbox]{width:24px;height:24px;accent-color:var(--gold)}
   .evact input[type=number]{width:96px;font-family:'JetBrains Mono',monospace;font-size:14px;padding:6px 8px;border-radius:7px;
     background:#08111f;color:#fff;border:1px solid var(--line-strong)}
   .evact .yours{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--gold)}
@@ -437,7 +440,7 @@
     background:var(--gold);color:#08111f;width:100%;margin:6px 0 14px}
   /* ---- header actions + sheets ---- */
   .hdrbtns{display:flex;gap:8px;justify-content:center}
-  .hbtn{font-family:inherit;cursor:pointer;font-size:12px;padding:7px 14px;border-radius:20px;background:transparent;
+  .hbtn{font-family:inherit;cursor:pointer;font-size:12px;padding:10px 14px;min-height:40px;border-radius:20px;background:transparent;
     color:var(--cream);border:1px solid var(--line-strong)}
   .hbtn.on{border-color:var(--up);color:var(--up)}
   .sheet{position:fixed;inset:0;z-index:100;background:rgba(4,10,20,.72);display:flex;align-items:flex-end;justify-content:center}
@@ -743,8 +746,11 @@ function noteQuote(sym, px, chg, open){
 }
 let evalDirty = false;
 // live prices repaint the evaluation page every few seconds — never while you type
+let lastScrollAt = 0;
+["scroll", "touchstart", "touchmove", "wheel"].forEach(ev => addEventListener(ev, () => { lastScrollAt = Date.now(); }, {passive: true}));
 setInterval(() => {
-  if(!evalDirty || !DATA) return;
+  if(!evalDirty || !DATA || document.hidden) return;
+  if(Date.now() - lastScrollAt < 1500) return;            // wait until your finger is off the screen
   const a = document.activeElement;
   if(a && a.closest && a.closest("#evBody, #sheet") && a.matches("input")) return;
   evalDirty = false; renderEval(); paintMine();
@@ -2329,7 +2335,7 @@ $("sheet").addEventListener("click", e => { if(e.target === $("sheet")) closeShe
     handleLink(location.href);          // launched by tapping a notification
     buildTicker();
     quotePump();
-    setInterval(async ()=>{ if(await loadData()){ renderTabs(); render(); } }, 5*60000);
+    setInterval(async ()=>{ if(document.hidden) return; if(await loadData()){ renderTabs(); render(); } }, 5*60000);
   }
 })();
 </script>

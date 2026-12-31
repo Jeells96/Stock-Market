@@ -13,7 +13,7 @@
  *      it?" (or "did you sell it?"). An already-open app gets the link by
  *      message — no reload; a closed one is launched with it.
  */
-const CACHE = "adviser-shell-v5";
+const CACHE = "adviser-shell-v6";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png",
                "./icon-512.png", "./apple-touch-icon.png"];
 
