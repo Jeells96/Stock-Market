@@ -380,6 +380,10 @@
   .evsec>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px}
   .evsec>summary::-webkit-details-marker{display:none}
   .evsec>summary h3{margin:0;font-family:'Cormorant Garamond',serif;font-size:20px;color:#fff}
+  .evscore{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cream)}
+  .evscore b{font-size:17px}
+  .evscore i,.evscore em{font-style:normal}
+  .evscore i{color:var(--gold-dim)}
   .evsec>summary span{font-family:'JetBrains Mono',monospace;font-size:12px;margin-left:auto;line-height:1.4}
   .evrules{font-size:11px;line-height:1.6;color:var(--gold-dim);padding:0 14px 10px;font-family:'JetBrains Mono',monospace}
   .evrow{border-top:1px solid var(--line);padding:0 14px}
@@ -1960,6 +1964,15 @@ function ptShort(date, hhmm){
   const d = date && date !== nyDate() ? `${+date.slice(5, 7)}/${+date.slice(8, 10)}` : "";
   return [d, t].filter(Boolean).join(" ") || "—";
 }
+/** The strategy's whole record in one line, right on its header: total, the S&P over the same time, wins. */
+function scoreLine(key){
+  const S = DATA.strategies[key] || {}, spy = DATA.benchmark?.total_return_pct;
+  if(S.total_return_pct == null) return "";
+  const n = S.closed_trades || 0, won = n ? Math.round((S.win_rate_pct || 0) * n / 100) : 0;
+  const beat = spy == null ? "" : S.total_return_pct >= spy ? `<em class="up">beating S&amp;P</em>` : `<em class="down">behind S&amp;P</em>`;
+  return `<div class="evscore"><b class="${S.total_return_pct >= 0 ? "up" : "down"}">${f2(S.total_return_pct)}</b> ${DATA.inception_date ? "since " + esc(fmtDate(DATA.inception_date)).replace(/,? \d{4}$/, "") : "all-time"}
+    <i>S&amp;P ${spy == null ? "—" : f2(spy)}</i>${beat}${n ? `<i>won ${won} of ${n}</i>` : `<i>none sold yet</i>`}</div>`;
+}
 function rowMeta(top, bottom){
   return `<span class="evmeta"><span>${top}</span><span>${bottom}</span></span>`;
 }
@@ -2133,7 +2146,7 @@ function renderEval(){
     }).join("");
     const head = `${pos.length} open${avg != null ? ` · avg ${f1(avg)}` : ""}${sold.length ? ` · ${sold.length} sold today` : ""}`;
     html += `<details class="evsec" data-row="sec|${key}" ${EVAL.expanded.has("sec|" + key) ? "open" : ""}><summary><h3>${STRATS[key].icon} ${esc(stratName(key))}</h3>
-      <span class="${avg == null ? "" : avg >= 0 ? "up" : "down"}">${head}</span></summary>
+      <span class="${avg == null ? "" : avg >= 0 ? "up" : "down"}">${head}</span>${scoreLine(key)}</summary>
       <details class="evrulesbox" data-row="rules|${key}" ${EVAL.expanded.has("rules|" + key) ? "open" : ""}><summary>Rules</summary><div class="evrules">${evalRulesLine(key, R)}</div></details>
       ${rows || `<div class="evrow gnote">Nothing open right now.</div>`}${soldRows}</details>`;
   }
