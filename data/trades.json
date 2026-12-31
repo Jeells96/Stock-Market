@@ -97,6 +97,20 @@
    "raw_exit_price": 418.14,
    "pnl_pct": -2.29,
    "reason": "stop loss"
+  },
+  {
+   "id": "daytrade:MDB:2026-12-30:10:55>2026-12-30:15:10",
+   "symbol": "MDB",
+   "shares": 1,
+   "entry_date": "2026-12-30",
+   "entry_time": "10:55",
+   "entry_price": 287.327,
+   "exit_date": "2026-12-30",
+   "exit_time": "15:10",
+   "exit_price": 281.0087,
+   "raw_exit_price": 281.29,
+   "pnl_pct": -2.2,
+   "reason": "stop loss"
   }
  ],
  "growth": [

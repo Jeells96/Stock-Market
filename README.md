@@ -5,15 +5,15 @@ A self-driving investment advisor that **runs itself**, **keeps score honestly**
 [`index.html`](index.html).
 
 <!-- ADVISOR:START -->
-### 📊 Live track record — as of 2026-12-29 (since 2026-12-28)
+### 📊 Live track record — as of 2026-12-30 (since 2026-12-28)
 
 | Strategy | Return | vs S&P 500 | Trades | Win rate |
 |---|---|---|---|---|
-| ⚡ Day Trader | -4.37% | -3.44% | 7 | 14% |
-| 🚀 Fast Mover | +2.76% | +3.69% | 0 | — |
-| 📈 Steady Climber | -0.32% | +0.61% | 1 | 0% |
-| 🏛️ Nest Egg | -0.03% | +0.90% | 0 | — |
-| 🧭 S&P 500 (SPY) | -0.93% | — | — | — |
+| ⚡ Day Trader | -4.70% | -3.78% | 8 | 12% |
+| 🚀 Fast Mover | +1.77% | +2.68% | 0 | — |
+| 📈 Steady Climber | -0.67% | +0.25% | 1 | 0% |
+| 🏛️ Nest Egg | -0.73% | +0.18% | 0 | — |
+| 🧭 S&P 500 (SPY) | -0.92% | — | — | — |
 
 _Traded live by the Cloudflare worker at real quoted prices; archived here daily · [full report](REPORT.md) · [verify in commit history](../../commits/main/data)_
 <!-- ADVISOR:END -->
