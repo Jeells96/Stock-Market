@@ -1,6 +1,6 @@
 {
  "version": 2,
- "generated_at_utc": "2026-12-31T07:04:15Z",
+ "generated_at_utc": "2026-12-31T19:10:36Z",
  "as_of": "2026-12-31",
  "rules": {
   "daytrade": {
@@ -41,7 +41,7 @@
   "aggressive": [
    {
     "symbol": "PCTY",
-    "thesis": "Up 28% over three months and 82% over six, sitting 91% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+2.9% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 28% over three months and 82% over six, sitting 90% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+2.9% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    },
    {
     "symbol": "S",
@@ -53,15 +53,15 @@
    },
    {
     "symbol": "PAYC",
-    "thesis": "Up 14% over three months and 102% over six, sitting 87% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+1.3% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 14% over three months and 102% over six, sitting 84% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+1.3% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    },
    {
     "symbol": "U",
-    "thesis": "Up 34% over three months and 101% over six, sitting 92% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+4.0% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 34% over three months and 101% over six, sitting 90% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+4.0% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    },
    {
     "symbol": "TLN",
-    "thesis": "Up 47% over three months and 7% over six, sitting 92% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+5.6% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 47% over three months and 7% over six, sitting 88% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+5.6% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    },
    {
     "symbol": "PANW",
@@ -69,23 +69,27 @@
    },
    {
     "symbol": "APP",
-    "thesis": "Up 60% over three months and 11% over six, sitting 56% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (-0.7% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 60% over three months and 11% over six, sitting 55% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (-0.7% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    },
    {
     "symbol": "GTLB",
-    "thesis": "Up 15% over three months and 93% over six, sitting 89% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (-0.8% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 15% over three months and 93% over six, sitting 87% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (-0.8% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    },
    {
     "symbol": "SHOP",
-    "thesis": "Up 23% over three months and 59% over six, sitting 91% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+0.7% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 23% over three months and 59% over six, sitting 86% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+0.7% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    },
    {
     "symbol": "LLY",
-    "thesis": "Up 14% over three months and 20% over six, sitting 78% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+2.2% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 14% over three months and 20% over six, sitting 76% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+2.2% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+   },
+   {
+    "symbol": "PLTR",
+    "thesis": "Up 11% over three months and 94% over six, sitting 96% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+1.4% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    },
    {
     "symbol": "ABNB",
-    "thesis": "Up 17% over three months and 28% over six, sitting 80% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (-1.3% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 17% over three months and 28% over six, sitting 75% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (-1.3% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    },
    {
     "symbol": "OKTA",
@@ -97,19 +101,19 @@
    },
    {
     "symbol": "AMC",
-    "thesis": "Up 16% over three months and 101% over six, sitting 92% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+3.8% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 16% over three months and 101% over six, sitting 88% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+3.8% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    },
    {
     "symbol": "DUOL",
-    "thesis": "Up 27% over three months and 42% over six, sitting 79% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (-1.5% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 27% over three months and 42% over six, sitting 81% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (-1.5% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    },
    {
     "symbol": "TOST",
-    "thesis": "Up 11% over three months and 31% over six, sitting 77% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+1.4% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 11% over three months and 31% over six, sitting 73% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+1.4% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    },
    {
     "symbol": "PYPL",
-    "thesis": "Up 4% over three months and 33% over six, sitting 72% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+1.6% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 4% over three months and 33% over six, sitting 65% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+1.6% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    },
    {
     "symbol": "FTNT",
@@ -121,89 +125,85 @@
    },
    {
     "symbol": "ANET",
-    "thesis": "Up 14% over three months and 45% over six, sitting 98% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+1.7% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 14% over three months and 45% over six, sitting 93% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+1.7% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    },
    {
     "symbol": "CRWD",
-    "thesis": "Up 1% over three months and 55% over six, sitting 93% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+3.8% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
+    "thesis": "Up 1% over three months and 55% over six, sitting 91% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (+3.8% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless."
    }
   ],
   "growth": [
    {
     "symbol": "MSI",
-    "thesis": "A confirmed climb: up 45% over six months and 52% over the year, trading 100% of the way up its 52-week range with moderate (18%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 45% over six months and 52% over the year, trading 96% of the way up its 52-week range with moderate (18%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "CME",
-    "thesis": "A confirmed climb: up 44% over six months and 16% over the year, trading 96% of the way up its 52-week range with moderate (21%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 44% over six months and 16% over the year, trading 95% of the way up its 52-week range with moderate (21%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "NDAQ",
-    "thesis": "A confirmed climb: up 49% over six months and 17% over the year, trading 94% of the way up its 52-week range with moderate (26%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 49% over six months and 17% over the year, trading 91% of the way up its 52-week range with moderate (26%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "ADP",
-    "thesis": "A confirmed climb: up 45% over six months and 23% over the year, trading 96% of the way up its 52-week range with moderate (24%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
-   },
-   {
-    "symbol": "DIS",
-    "thesis": "A confirmed climb: up 38% over six months and 19% over the year, trading 96% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 45% over six months and 23% over the year, trading 94% of the way up its 52-week range with moderate (24%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "ICE",
-    "thesis": "A confirmed climb: up 46% over six months and 11% over the year, trading 94% of the way up its 52-week range with moderate (24%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 46% over six months and 11% over the year, trading 91% of the way up its 52-week range with moderate (24%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "MCK",
-    "thesis": "A confirmed climb: up 45% over six months and 33% over the year, trading 96% of the way up its 52-week range with moderate (26%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 45% over six months and 33% over the year, trading 93% of the way up its 52-week range with moderate (26%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "REGN",
-    "thesis": "A confirmed climb: up 69% over six months and 34% over the year, trading 94% of the way up its 52-week range with moderate (39%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 69% over six months and 34% over the year, trading 91% of the way up its 52-week range with moderate (39%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "MA",
-    "thesis": "A confirmed climb: up 40% over six months and 18% over the year, trading 96% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
-   },
-   {
-    "symbol": "V",
-    "thesis": "A confirmed climb: up 35% over six months and 26% over the year, trading 96% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 40% over six months and 18% over the year, trading 91% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "BDX",
-    "thesis": "A confirmed climb: up 42% over six months and 40% over the year, trading 89% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 42% over six months and 40% over the year, trading 86% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+   },
+   {
+    "symbol": "V",
+    "thesis": "A confirmed climb: up 35% over six months and 26% over the year, trading 91% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "CTAS",
-    "thesis": "A confirmed climb: up 34% over six months and 20% over the year, trading 94% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 34% over six months and 20% over the year, trading 89% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "ROP",
-    "thesis": "A confirmed climb: up 38% over six months and 2% over the year, trading 74% of the way up its 52-week range with moderate (32%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 38% over six months and 2% over the year, trading 72% of the way up its 52-week range with moderate (32%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "AJG",
-    "thesis": "A confirmed climb: up 32% over six months and 10% over the year, trading 88% of the way up its 52-week range with moderate (30%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
-   },
-   {
-    "symbol": "TMO",
-    "thesis": "A confirmed climb: up 44% over six months and 25% over the year, trading 98% of the way up its 52-week range with moderate (30%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 32% over six months and 10% over the year, trading 87% of the way up its 52-week range with moderate (30%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "AMGN",
-    "thesis": "A confirmed climb: up 35% over six months and 43% over the year, trading 91% of the way up its 52-week range with moderate (28%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 35% over six months and 43% over the year, trading 89% of the way up its 52-week range with moderate (28%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+   },
+   {
+    "symbol": "TMO",
+    "thesis": "A confirmed climb: up 44% over six months and 25% over the year, trading 96% of the way up its 52-week range with moderate (30%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "RSG",
-    "thesis": "A confirmed climb: up 18% over six months and 17% over the year, trading 91% of the way up its 52-week range with moderate (20%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 18% over six months and 17% over the year, trading 89% of the way up its 52-week range with moderate (20%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "PG",
-    "thesis": "A confirmed climb: up 18% over six months and 21% over the year, trading 89% of the way up its 52-week range with moderate (21%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 18% over six months and 21% over the year, trading 86% of the way up its 52-week range with moderate (21%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "EW",
-    "thesis": "A confirmed climb: up 17% over six months and 21% over the year, trading 86% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 17% over six months and 21% over the year, trading 83% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "PSX",
@@ -211,31 +211,31 @@
    },
    {
     "symbol": "ABBV",
-    "thesis": "A confirmed climb: up 21% over six months and 28% over the year, trading 90% of the way up its 52-week range with moderate (21%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 21% over six months and 28% over the year, trading 89% of the way up its 52-week range with moderate (21%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "DRI",
-    "thesis": "A confirmed climb: up 16% over six months and 32% over the year, trading 97% of the way up its 52-week range with moderate (27%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 16% over six months and 32% over the year, trading 91% of the way up its 52-week range with moderate (27%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "KO",
-    "thesis": "A confirmed climb: up 18% over six months and 35% over the year, trading 81% of the way up its 52-week range with moderate (18%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 18% over six months and 35% over the year, trading 78% of the way up its 52-week range with moderate (18%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "GILD",
-    "thesis": "A confirmed climb: up 34% over six months and 33% over the year, trading 76% of the way up its 52-week range with moderate (30%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 34% over six months and 33% over the year, trading 74% of the way up its 52-week range with moderate (30%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "WELL",
-    "thesis": "A confirmed climb: up 18% over six months and 39% over the year, trading 93% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 18% over six months and 39% over the year, trading 89% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "HCA",
-    "thesis": "A confirmed climb: up 32% over six months and 8% over the year, trading 78% of the way up its 52-week range with moderate (35%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 32% over six months and 8% over the year, trading 75% of the way up its 52-week range with moderate (35%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "TRV",
-    "thesis": "A confirmed climb: up 22% over six months and 33% over the year, trading 78% of the way up its 52-week range with moderate (21%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 22% over six months and 33% over the year, trading 77% of the way up its 52-week range with moderate (21%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "COP",
@@ -243,131 +243,119 @@
    },
    {
     "symbol": "LMT",
-    "thesis": "A confirmed climb: up 24% over six months and 28% over the year, trading 73% of the way up its 52-week range with moderate (34%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 24% over six months and 28% over the year, trading 70% of the way up its 52-week range with moderate (34%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "YUM",
-    "thesis": "A confirmed climb: up 10% over six months and 9% over the year, trading 83% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 10% over six months and 9% over the year, trading 79% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "AAPL",
-    "thesis": "A confirmed climb: up 25% over six months and 25% over the year, trading 82% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 25% over six months and 25% over the year, trading 79% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "WM",
-    "thesis": "A confirmed climb: up 9% over six months and 10% over the year, trading 82% of the way up its 52-week range with moderate (21%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
-   },
-   {
-    "symbol": "ABNB",
-    "thesis": "A confirmed climb: up 28% over six months and 33% over the year, trading 80% of the way up its 52-week range with moderate (39%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 9% over six months and 10% over the year, trading 80% of the way up its 52-week range with moderate (21%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "COST",
-    "thesis": "A confirmed climb: up 10% over six months and 21% over the year, trading 74% of the way up its 52-week range with moderate (20%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 10% over six months and 21% over the year, trading 72% of the way up its 52-week range with moderate (20%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
-    "symbol": "GD",
-    "thesis": "A confirmed climb: up 10% over six months and 12% over the year, trading 82% of the way up its 52-week range with moderate (21%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
-   },
-   {
-    "symbol": "LLY",
-    "thesis": "A confirmed climb: up 20% over six months and 25% over the year, trading 78% of the way up its 52-week range with moderate (30%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
-   },
-   {
-    "symbol": "DHR",
-    "thesis": "A confirmed climb: up 24% over six months and 4% over the year, trading 93% of the way up its 52-week range with moderate (28%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "symbol": "ABNB",
+    "thesis": "A confirmed climb: up 28% over six months and 33% over the year, trading 75% of the way up its 52-week range with moderate (39%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "ALL",
-    "thesis": "A confirmed climb: up 13% over six months and 27% over the year, trading 80% of the way up its 52-week range with moderate (25%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 13% over six months and 27% over the year, trading 79% of the way up its 52-week range with moderate (25%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "CVX",
-    "thesis": "A confirmed climb: up 25% over six months and 42% over the year, trading 73% of the way up its 52-week range with moderate (26%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 25% over six months and 42% over the year, trading 75% of the way up its 52-week range with moderate (26%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+   },
+   {
+    "symbol": "LLY",
+    "thesis": "A confirmed climb: up 20% over six months and 25% over the year, trading 76% of the way up its 52-week range with moderate (30%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+   },
+   {
+    "symbol": "GD",
+    "thesis": "A confirmed climb: up 10% over six months and 12% over the year, trading 78% of the way up its 52-week range with moderate (21%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+   },
+   {
+    "symbol": "DHR",
+    "thesis": "A confirmed climb: up 24% over six months and 4% over the year, trading 91% of the way up its 52-week range with moderate (28%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "PAYX",
-    "thesis": "A confirmed climb: up 18% over six months and 0% over the year, trading 68% of the way up its 52-week range with moderate (29%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
-   },
-   {
-    "symbol": "ED",
-    "thesis": "A confirmed climb: up 6% over six months and 18% over the year, trading 76% of the way up its 52-week range with moderate (19%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 18% over six months and 0% over the year, trading 67% of the way up its 52-week range with moderate (29%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "CB",
     "thesis": "A confirmed climb: up 10% over six months and 16% over the year, trading 77% of the way up its 52-week range with moderate (19%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
-    "symbol": "MAR",
-    "thesis": "A confirmed climb: up 8% over six months and 30% over the year, trading 79% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "symbol": "ED",
+    "thesis": "A confirmed climb: up 6% over six months and 18% over the year, trading 74% of the way up its 52-week range with moderate (19%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "AMZN",
-    "thesis": "A confirmed climb: up 21% over six months and 18% over the year, trading 83% of the way up its 52-week range with moderate (35%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 21% over six months and 18% over the year, trading 80% of the way up its 52-week range with moderate (35%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
-    "symbol": "RTX",
-    "thesis": "A confirmed climb: up 12% over six months and 13% over the year, trading 69% of the way up its 52-week range with moderate (24%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "symbol": "MAR",
+    "thesis": "A confirmed climb: up 8% over six months and 30% over the year, trading 71% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "ECL",
-    "thesis": "A confirmed climb: up 9% over six months and 16% over the year, trading 81% of the way up its 52-week range with moderate (21%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 9% over six months and 16% over the year, trading 74% of the way up its 52-week range with moderate (21%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "MMM",
-    "thesis": "A confirmed climb: up 14% over six months and 18% over the year, trading 85% of the way up its 52-week range with moderate (31%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
-   },
-   {
-    "symbol": "NUE",
-    "thesis": "A confirmed climb: up 14% over six months and 72% over the year, trading 93% of the way up its 52-week range with moderate (38%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 14% over six months and 18% over the year, trading 81% of the way up its 52-week range with moderate (31%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "WEC",
-    "thesis": "A confirmed climb: up 0% over six months and 11% over the year, trading 77% of the way up its 52-week range with moderate (18%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 0% over six months and 11% over the year, trading 74% of the way up its 52-week range with moderate (18%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
-    "symbol": "VZ",
-    "thesis": "A confirmed climb: up 12% over six months and 27% over the year, trading 97% of the way up its 52-week range with moderate (29%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
-   },
-   {
-    "symbol": "META",
-    "thesis": "A confirmed climb: up 33% over six months and 10% over the year, trading 71% of the way up its 52-week range with moderate (42%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "symbol": "NUE",
+    "thesis": "A confirmed climb: up 14% over six months and 72% over the year, trading 89% of the way up its 52-week range with moderate (38%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "DUK",
-    "thesis": "A confirmed climb: up 1% over six months and 10% over the year, trading 71% of the way up its 52-week range with moderate (16%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 1% over six months and 10% over the year, trading 66% of the way up its 52-week range with moderate (16%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "MO",
-    "thesis": "A confirmed climb: up 6% over six months and 35% over the year, trading 88% of the way up its 52-week range with moderate (24%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 6% over six months and 35% over the year, trading 85% of the way up its 52-week range with moderate (24%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+   },
+   {
+    "symbol": "META",
+    "thesis": "A confirmed climb: up 33% over six months and 10% over the year, trading 68% of the way up its 52-week range with moderate (42%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "PGR",
-    "thesis": "A confirmed climb: up 8% over six months and 2% over the year, trading 82% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 8% over six months and 2% over the year, trading 78% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "GWW",
-    "thesis": "A confirmed climb: up 6% over six months and 39% over the year, trading 81% of the way up its 52-week range with moderate (25%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 6% over six months and 39% over the year, trading 76% of the way up its 52-week range with moderate (25%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "UNP",
-    "thesis": "A confirmed climb: up 10% over six months and 25% over the year, trading 74% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 10% over six months and 25% over the year, trading 71% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "HLT",
-    "thesis": "A confirmed climb: up 4% over six months and 22% over the year, trading 75% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 4% over six months and 22% over the year, trading 67% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "PSA",
-    "thesis": "A confirmed climb: up 1% over six months and 25% over the year, trading 73% of the way up its 52-week range with moderate (20%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 1% over six months and 25% over the year, trading 68% of the way up its 52-week range with moderate (20%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "FAST",
-    "thesis": "A confirmed climb: up 12% over six months and 27% over the year, trading 73% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
-   },
-   {
-    "symbol": "EMR",
-    "thesis": "A confirmed climb: up 16% over six months and 21% over the year, trading 81% of the way up its 52-week range with moderate (33%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 12% over six months and 27% over the year, trading 67% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "EOG",
@@ -375,39 +363,31 @@
    },
    {
     "symbol": "CL",
-    "thesis": "A confirmed climb: up 5% over six months and 20% over the year, trading 71% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 5% over six months and 20% over the year, trading 69% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+   },
+   {
+    "symbol": "EMR",
+    "thesis": "A confirmed climb: up 16% over six months and 21% over the year, trading 73% of the way up its 52-week range with moderate (33%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "SBUX",
-    "thesis": "A confirmed climb: up 5% over six months and 26% over the year, trading 84% of the way up its 52-week range with moderate (28%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
-   },
-   {
-    "symbol": "NSC",
-    "thesis": "A confirmed climb: up 7% over six months and 15% over the year, trading 66% of the way up its 52-week range with moderate (23%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 5% over six months and 26% over the year, trading 76% of the way up its 52-week range with moderate (28%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "KMI",
-    "thesis": "A confirmed climb: up 3% over six months and 25% over the year, trading 91% of the way up its 52-week range with moderate (27%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 3% over six months and 25% over the year, trading 83% of the way up its 52-week range with moderate (27%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "TGT",
-    "thesis": "A confirmed climb: up 16% over six months and 65% over the year, trading 73% of the way up its 52-week range with moderate (34%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 16% over six months and 65% over the year, trading 71% of the way up its 52-week range with moderate (34%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "OKE",
-    "thesis": "A confirmed climb: up 7% over six months and 30% over the year, trading 83% of the way up its 52-week range with moderate (28%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 7% over six months and 30% over the year, trading 76% of the way up its 52-week range with moderate (28%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    },
    {
     "symbol": "CSX",
-    "thesis": "A confirmed climb: up 6% over six months and 37% over the year, trading 79% of the way up its 52-week range with moderate (25%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
-   },
-   {
-    "symbol": "MDLZ",
-    "thesis": "A confirmed climb: up 5% over six months and 17% over the year, trading 68% of the way up its 52-week range with moderate (22%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
-   },
-   {
-    "symbol": "ELV",
-    "thesis": "A confirmed climb: up 2% over six months and 13% over the year, trading 67% of the way up its 52-week range with moderate (33%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
+    "thesis": "A confirmed climb: up 6% over six months and 37% over the year, trading 76% of the way up its 52-week range with moderate (25%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks."
    }
   ]
  },
@@ -425,7 +405,6 @@
    "CMG": "trend broke \u2014 down over the past year",
    "MDT": "trend broke \u2014 down over the past year",
    "ABT": "trend broke \u2014 down over the past year",
-   "PFE": "trend broke \u2014 slid into the lower half of its 52-week range",
    "MCD": "trend broke \u2014 down over the past year",
    "TEL": "trend broke \u2014 down over the past year",
    "INTU": "trend broke \u2014 down over the past year",
@@ -667,7 +646,6 @@
    "TSLA": "negative news this week",
    "SMCI": "negative news this week",
    "MARA": "negative news this week",
-   "PLTR": "negative news this week",
    "HOOD": "negative news this week",
    "DKNG": "negative news this week"
   },

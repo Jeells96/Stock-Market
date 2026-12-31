@@ -111,6 +111,48 @@
    "raw_exit_price": 281.29,
    "pnl_pct": -2.2,
    "reason": "stop loss"
+  },
+  {
+   "id": "daytrade:MSTR:2026-12-31:10:00>2026-12-31:11:10",
+   "symbol": "MSTR",
+   "shares": 1,
+   "entry_date": "2026-12-31",
+   "entry_time": "10:00",
+   "entry_price": 66.8868,
+   "exit_date": "2026-12-31",
+   "exit_time": "11:10",
+   "exit_price": 65.2847,
+   "raw_exit_price": 65.35,
+   "pnl_pct": -2.4,
+   "reason": "stop loss"
+  },
+  {
+   "id": "daytrade:DDOG:2026-12-31:10:10>2026-12-31:11:50",
+   "symbol": "DDOG",
+   "shares": 1,
+   "entry_date": "2026-12-31",
+   "entry_time": "10:10",
+   "entry_price": 206.9167,
+   "exit_date": "2026-12-31",
+   "exit_time": "11:50",
+   "exit_price": 202.3574,
+   "raw_exit_price": 202.56,
+   "pnl_pct": -2.2,
+   "reason": "stop loss"
+  },
+  {
+   "id": "daytrade:SNOW:2026-12-31:10:20>2026-12-31:12:45",
+   "symbol": "SNOW",
+   "shares": 1,
+   "entry_date": "2026-12-31",
+   "entry_time": "10:20",
+   "entry_price": 313.5032,
+   "exit_date": "2026-12-31",
+   "exit_time": "12:45",
+   "exit_price": 306.4632,
+   "raw_exit_price": 306.77,
+   "pnl_pct": -2.25,
+   "reason": "stop loss"
   }
  ],
  "growth": [
@@ -126,6 +168,20 @@
    "exit_price": 354.3327,
    "raw_exit_price": 354.51,
    "pnl_pct": -1.29,
+   "reason": "trend broke \u2014 its 6-month climb turned negative"
+  },
+  {
+   "id": "growth:SPG:2026-12-28:11:10>2026-12-31:09:30",
+   "symbol": "SPG",
+   "shares": 1,
+   "entry_date": "2026-12-28",
+   "entry_time": "11:10",
+   "entry_price": 224.5922,
+   "exit_date": "2026-12-31",
+   "exit_time": "09:30",
+   "exit_price": 221.919,
+   "raw_exit_price": 222.03,
+   "pnl_pct": -1.19,
    "reason": "trend broke \u2014 its 6-month climb turned negative"
   }
  ]
