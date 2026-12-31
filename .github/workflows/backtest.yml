@@ -1,0 +1,30 @@
+name: Backtest (on demand)
+
+# Replays every strategy's live rules on past prices and compares with SPY.
+# Read-only: it changes no rule, position or site data. Run it by hand.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Replay the live rules
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python scripts/backtest.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backtest
+          path: |
+            BACKTEST.md
+            data/backtest.json
