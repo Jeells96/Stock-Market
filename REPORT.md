@@ -1,14 +1,14 @@
-# Track record — 2026-12-30
+# Track record — 2026-12-31
 
 Live since **2026-12-28**. Every trade below was made by the Cloudflare worker at a real quoted price, net of modeled slippage.
 
 | Strategy | Return | vs S&P 500 | Trades | Win rate |
 |---|---|---|---|---|
-| ⚡ Day Trader | -6.04% | -3.69% | 11 | 9% |
-| 🚀 Fast Mover | +0.40% | +2.75% | 0 | — |
-| 📈 Steady Climber | -1.03% | +1.32% | 2 | 0% |
-| 🏛️ Nest Egg | -0.73% | +1.62% | 0 | — |
-| 🧭 S&P 500 (SPY) | -2.35% | — | — | — |
+| ⚡ Day Trader | -6.04% | -4.28% | 11 | 9% |
+| 🚀 Fast Mover | +0.63% | +2.39% | 0 | — |
+| 📈 Steady Climber | -1.62% | +0.14% | 2 | 0% |
+| 🏛️ Nest Egg | -1.51% | +0.25% | 0 | — |
+| 🧭 S&P 500 (SPY) | -1.76% | — | — | — |
 
 ## ⚡ Day Trader
 No open positions.
@@ -27,78 +27,78 @@ Recent sells:
 
 ## 🚀 Fast Mover
 Holding 29 position(s).
-- **PCTY** +1.38% since 2026-12-28
-- **RPD** +8.30% since 2026-12-28
-- **TENB** +7.75% since 2026-12-28
-- **CART** -1.89% since 2026-12-28
-- **S** +13.62% since 2026-12-28
-- **PAYC** +1.86% since 2026-12-28
-- **ZS** +4.50% since 2026-12-28
-- **TLN** -2.55% since 2026-12-28
-- **U** -1.55% since 2026-12-28
-- **ABNB** -1.43% since 2026-12-28
-- **APP** -1.56% since 2026-12-28
-- **AMC** -3.16% since 2026-12-28
-- **PANW** +3.30% since 2026-12-28
-- **SHOP** -2.63% since 2026-12-28
-- **LLY** -1.18% since 2026-12-28
-- **LSCC** -3.27% since 2026-12-28
-- **PYPL** -4.45% since 2026-12-28
-- **GTLB** +2.07% since 2026-12-28
-- **TOST** -2.90% since 2026-12-28
+- **PCTY** +1.67% since 2026-12-28
+- **RPD** +8.40% since 2026-12-28
+- **TENB** +10.32% since 2026-12-28
+- **CART** -1.47% since 2026-12-28
+- **S** +14.49% since 2026-12-28
+- **PAYC** +2.04% since 2026-12-28
+- **ZS** +5.67% since 2026-12-28
+- **TLN** -1.65% since 2026-12-28
+- **U** +0.14% since 2026-12-28
+- **ABNB** -1.83% since 2026-12-28
+- **APP** -0.60% since 2026-12-28
+- **AMC** -5.76% since 2026-12-28
+- **PANW** +3.75% since 2026-12-28
+- **SHOP** -1.60% since 2026-12-28
+- **LLY** -1.20% since 2026-12-28
+- **LSCC** -3.11% since 2026-12-28
+- **PYPL** -4.49% since 2026-12-28
+- **GTLB** +4.58% since 2026-12-28
+- **TOST** -1.70% since 2026-12-28
 - **VRNS** -0.09% since 2026-12-28
-- **CVNA** -3.14% since 2026-12-28
-- **PLTR** +3.07% since 2026-12-28
-- **OKTA** +9.70% since 2026-12-28
-- **NET** +3.74% since 2026-12-28
-- **ANET** -1.48% since 2026-12-28
-- **AVGO** -1.44% since 2026-12-28
-- **FTNT** +0.24% since 2026-12-30
-- **CRWD** +0.14% since 2026-12-30
-- **DUOL** -0.61% since 2026-12-31
+- **CVNA** -2.15% since 2026-12-28
+- **PLTR** +3.49% since 2026-12-28
+- **OKTA** +10.24% since 2026-12-28
+- **NET** +4.27% since 2026-12-28
+- **ANET** -2.83% since 2026-12-28
+- **AVGO** -2.52% since 2026-12-28
+- **FTNT** -0.68% since 2026-12-30
+- **CRWD** -1.75% since 2026-12-30
+- **DUOL** +1.75% since 2026-12-31
 
 ## 📈 Steady Climber
 Holding 77 position(s).
-- **MSI** +0.51% since 2026-12-28
-- **BDX** -1.09% since 2026-12-28
-- **ADP** -0.74% since 2026-12-28
-- **MA** -1.11% since 2026-12-28
-- **REGN** -1.11% since 2026-12-28
-- **V** -0.99% since 2026-12-28
-- **MCK** +0.74% since 2026-12-28
-- **DIS** -1.92% since 2026-12-28
-- **CME** +0.58% since 2026-12-28
-- **NDAQ** +0.41% since 2026-12-28
-- **CTAS** -1.62% since 2026-12-28
-- **ICE** -0.64% since 2026-12-28
-- **TMO** -0.33% since 2026-12-28
-- **AMGN** -1.59% since 2026-12-28
-- **EW** -2.16% since 2026-12-28
-- **AJG** -1.87% since 2026-12-28
-- **ROP** -0.23% since 2026-12-28
-- **PG** -1.19% since 2026-12-28
-- **RSG** +0.22% since 2026-12-28
-- **WELL** -2.33% since 2026-12-28
-- **ABBV** -1.26% since 2026-12-28
-- **DHR** -2.05% since 2026-12-28
-- **HCA** -0.97% since 2026-12-28
-- **YUM** -2.52% since 2026-12-28
-- **TRV** -0.37% since 2026-12-28
-- **KO** -0.71% since 2026-12-28
-- **ABNB** -3.13% since 2026-12-28
-- **GILD** -0.55% since 2026-12-28
-- **COST** -0.79% since 2026-12-28
-- **LMT** +1.11% since 2026-12-28
-- **ECL** -2.01% since 2026-12-28
-- **ED** -1.93% since 2026-12-28
-- **DRI** -0.50% since 2026-12-28
-- **WM** -0.95% since 2026-12-28
-- **LLY** -0.78% since 2026-12-28
-- **ALL** -1.14% since 2026-12-28
-- **WEC** -1.61% since 2026-12-28
-- **GD** -0.50% since 2026-12-28
-- **AAPL** -2.45% since 2026-12-28
-- **RTX** -0.94% since 2026-12-28
+- **MSI** -0.90% since 2026-12-28
+- **BDX** -1.15% since 2026-12-28
+- **ADP** -0.77% since 2026-12-28
+- **MA** -3.00% since 2026-12-28
+- **REGN** -2.21% since 2026-12-28
+- **V** -2.97% since 2026-12-28
+- **MCK** -0.37% since 2026-12-28
+- **DIS** -1.56% since 2026-12-28
+- **CME** +0.50% since 2026-12-28
+- **NDAQ** -0.48% since 2026-12-28
+- **CTAS** -1.67% since 2026-12-28
+- **ICE** -1.31% since 2026-12-28
+- **TMO** -0.94% since 2026-12-28
+- **AMGN** -1.40% since 2026-12-28
+- **EW** -2.25% since 2026-12-28
+- **AJG** -2.08% since 2026-12-28
+- **ROP** -1.00% since 2026-12-28
+- **PG** -1.89% since 2026-12-28
+- **RSG** -0.23% since 2026-12-28
+- **WELL** -3.77% since 2026-12-28
+- **ABBV** -1.18% since 2026-12-28
+- **DHR** -1.55% since 2026-12-28
+- **HCA** -1.63% since 2026-12-28
+- **YUM** -2.61% since 2026-12-28
+- **TRV** -0.98% since 2026-12-28
+- **KO** -1.63% since 2026-12-28
+- **ABNB** -2.39% since 2026-12-28
+- **GILD** -0.82% since 2026-12-28
+- **COST** -0.33% since 2026-12-28
+- **LMT** +0.24% since 2026-12-28
+- **ECL** -2.71% since 2026-12-28
+- **ED** -2.31% since 2026-12-28
+- **DRI** -0.78% since 2026-12-28
+- **WM** -1.43% since 2026-12-28
+- **LLY** -1.70% since 2026-12-28
+- **ALL** -1.11% since 2026-12-28
+- **WEC** -2.06% since 2026-12-28
+- **GD** -0.32% since 2026-12-28
+- **AAPL** -1.94% since 2026-12-28
+- **RTX** -1.72% since 2026-12-28
 
 Recent sells:
 - 2026-12-31 **SPG** -1.19% — trend broke — its 6-month climb turned negative
@@ -106,9 +106,9 @@ Recent sells:
 
 ## 🏛️ Nest Egg
 Holding 5 position(s).
-- **VOO** -0.97% since 2026-12-28
-- **QQQ** -0.88% since 2026-12-28
-- **SCHD** -0.59% since 2026-12-28
-- **VXUS** -0.27% since 2026-12-28
-- **BND** -0.23% since 2026-12-28
+- **VOO** -1.83% since 2026-12-28
+- **QQQ** -1.94% since 2026-12-28
+- **SCHD** -1.14% since 2026-12-28
+- **VXUS** -0.65% since 2026-12-28
+- **BND** -1.01% since 2026-12-28
 
