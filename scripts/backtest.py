@@ -44,14 +44,25 @@ AGGR_EXIT_POS, GROWTH_EXIT_POS = 0.35, 0.45
 
 
 # ------------------------------------------------------------------ data
+YAHOO_BLOCKED = False
+
+
 def _get(url):
+    """Yahoo, unless it has already refused this machine (429) — then stop asking."""
+    global YAHOO_BLOCKED
+    if YAHOO_BLOCKED:
+        return None
     last = None
-    for attempt in range(4):
+    for attempt in range(2):
         try:
             return adv.http_get_json(url, timeout=30)
         except Exception as e:  # noqa: BLE001
             last = e
-            time.sleep(3 + attempt * 5)
+            if "429" in str(e):
+                YAHOO_BLOCKED = True
+                print("  ! Yahoo refuses this machine (429) — using Stooq for daily bars")
+                return None
+            time.sleep(3)
     print(f"  ! {url[:90]}… failed: {last}")
     return None
 
@@ -69,7 +80,10 @@ def fetch(sym, rng="10y", interval="1d"):
             break
     res = ((j or {}).get("chart") or {}).get("result") or []
     if not res:
-        return None
+        rows = stooq_daily(sym) if interval == "1d" else None
+        if rows:
+            json.dump(rows, open(path, "w"))
+        return rows
     r = res[0]
     ts = r.get("timestamp") or []
     qt = ((r.get("indicators") or {}).get("quote") or [{}])[0]
@@ -86,6 +100,33 @@ def fetch(sym, rng="10y", interval="1d"):
     json.dump(rows, open(path, "w"))
     time.sleep(0.35)
     return rows
+
+
+def stooq_daily(sym):
+    """Full daily OHLCV from Stooq's free CSV (split/dividend adjusted, no key)."""
+    mapped = sym.lower().replace(".", "-") + ".us"
+    for host in adv.STOOQ_HOSTS:
+        try:
+            r = adv.requests.get(f"{host}/q/d/l/?s={mapped}&i=d", headers=adv.UA, timeout=30)
+            lines = r.text.strip().splitlines()
+            if not lines or not lines[0].lower().startswith("date"):
+                print(f"  ! Stooq {sym}: {lines[0][:80] if lines else 'empty'}")
+                continue
+            rows = []
+            for ln in lines[1:]:
+                p = ln.split(",")
+                try:
+                    o, h, lo, c = (float(x) for x in p[1:5])
+                    v = float(p[5]) if len(p) > 5 and p[5] else 0.0
+                except (ValueError, IndexError):
+                    continue
+                if min(o, h, lo, c) > 0 and p[0] >= "2014-01-01":
+                    rows.append([p[0], o, h, lo, c, v])
+            time.sleep(0.5)
+            return rows or None
+        except Exception as e:  # noqa: BLE001
+            print(f"  ! Stooq {sym}: {e}")
+    return None
 
 
 # --------------------------------------------------------------- metrics
@@ -353,6 +394,8 @@ def main():
     print(f"fetching 10 years of daily bars for {len(syms)} symbols…")
     raw = {s: fetch(s) for s in syms}
     spy_rows = raw["SPY"]
+    if not spy_rows:
+        sys.exit("no price source answered for SPY (Yahoo and Stooq both refused) — nothing to replay")
     cal = [r[0] for r in spy_rows]
     S = {s: series(rows, cal) for s, rows in raw.items() if rows}
     print(f"  got {len(S)}/{len(syms)} · {cal[0]} → {cal[-1]} · {time.time() - t0:.0f}s")
