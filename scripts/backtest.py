@@ -247,8 +247,11 @@ def nest_egg(S, cal, start):
 
 
 # ------------------------------------------------------------ day trader
-def day_trader():
+def day_trader(short=False):
+    """short=True bets AGAINST the same morning jumpers: sell at the signal,
+    win if it falls 3%, lose if it rises 2% (breakeven after -1.5%)."""
     R = adv.STRATEGY_META["daytrade"]
+    sg = -1 if short else 1
     bars = {s: fetch(s, "60d", "5m") for s in adv.DAYTRADE_WATCHLIST + ["SPY"]}
     daily_close = {s: {r[0]: r[4] for r in (fetch(s, "6mo", "1d") or [])} for s in bars}
     spyb = {r[0]: r for r in (bars.get("SPY") or [])}
@@ -278,24 +281,24 @@ def day_trader():
                         continue
                     gap = c / pc - 1
                     if R["min_gap"] <= gap <= R["max_gap"] and c > op:
-                        e = c * (1 + SLIP_DT)
-                        p = {"e": e, "stop": e * (1 - R["stop_pct"]), "tgt": e * (1 + R["target_pct"]), "be": False, "t": bar_end}
+                        e = c * (1 + sg * SLIP_DT)
+                        p = {"e": e, "stop": e * (1 - sg * R["stop_pct"]), "tgt": e * (1 + sg * R["target_pct"]), "be": False, "t": bar_end}
                     continue
                 why = None
-                if c <= p["stop"]:
+                if sg * (c - p["stop"]) <= 0:
                     why = "breakeven" if p["be"] else "stop"
-                elif c >= p["tgt"]:
+                elif sg * (c - p["tgt"]) >= 0:
                     why = "target"
                 elif bar_end >= "15:50":
                     why = "flat at close"
                 if why:
-                    trades.append({"sym": sym, "in": day, "r": c * (1 - SLIP_DT) / p["e"] - 1, "why": why})
+                    trades.append({"sym": sym, "in": day, "r": sg * (c * (1 - sg * SLIP_DT) / p["e"] - 1), "why": why})
                     break
-                if not p["be"] and c >= p["e"] * (1 + R["be_trigger"]):
+                if not p["be"] and sg * (c / p["e"] - 1) >= R["be_trigger"]:
                     p["stop"], p["be"] = p["e"], True
             else:
                 if p:
-                    trades.append({"sym": sym, "in": day, "r": rs[-1][4] * (1 - SLIP_DT) / p["e"] - 1, "why": "flat at close"})
+                    trades.append({"sym": sym, "in": day, "r": sg * (rs[-1][4] * (1 - sg * SLIP_DT) / p["e"] - 1), "why": "flat at close"})
     return trades
 
 
@@ -334,6 +337,16 @@ def yearly(daily, dates):
 
 def main():
     t0 = time.time()
+    if "--daytrade" in sys.argv:
+        for short in (False, True):
+            tr = day_trader(short)
+            st = trade_stats(tr)
+            days = sorted({t["in"] for t in tr})
+            print(f"{'SHORT' if short else 'LONG '} day trader, {days[0] if days else '-'} → {days[-1] if days else '-'}: "
+                  f"{st.get('n', 0)} trades · won {st.get('win_rate', 0):.0f}% · avg {st.get('avg', 0):+.2f}% · "
+                  f"sum {sum(t['r'] for t in tr) * 100:+.1f}% · avg win {st.get('avg_win', 0):+.2f}% · "
+                  f"avg loss {st.get('avg_loss', 0):+.2f}% · exits {st.get('exits')}")
+        return
     uni_a, uni_g = list(adv.MOMENTUM), list(adv.SP_CORE)
     etfs = list(adv.LONGTERM_ALLOCATION)
     syms = list(dict.fromkeys(["SPY"] + uni_a + uni_g + etfs))

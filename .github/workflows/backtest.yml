@@ -4,6 +4,11 @@ name: Backtest (on demand)
 # Read-only: it changes no rule, position or site data. Run it by hand.
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "blank = everything, --daytrade = only Day Trader long vs short"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -21,10 +26,13 @@ jobs:
       - name: Replay the live rules
         env:
           PYTHONUNBUFFERED: "1"
-        run: python scripts/backtest.py
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$MODE" = "--daytrade" ]; then python scripts/backtest.py --daytrade; else python scripts/backtest.py; fi
       - uses: actions/upload-artifact@v4
         with:
           name: backtest
+          if-no-files-found: ignore
           path: |
             BACKTEST.md
             data/backtest.json
