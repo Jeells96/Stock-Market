@@ -1,7 +1,7 @@
 {
  "version": 2,
  "engine": "cloudflare-worker",
- "generated_at_utc": "2027-01-01T02:43:34.349Z",
+ "generated_at_utc": "2027-01-01T07:29:44.991Z",
  "last_tick": "2026-12-31T22:30:00.041Z",
  "as_of_date": "2026-12-31",
  "inception_date": "2026-12-28",
@@ -701,7 +701,7 @@
      "be_locked": false,
      "hold_until": "2027-01-21",
      "thesis": "Up 27% over three months and 42% over six, sitting 79% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (-1.5% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless.",
-     "is_new": true
+     "is_new": false
     }
    ],
    "recent_trades": [],
@@ -1983,7 +1983,7 @@
      "be_locked": false,
      "hold_until": null,
      "thesis": "A confirmed climb: up 52% over six months and 104% over the year, trading 77% of the way up its 52-week range with moderate (35%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks.",
-     "is_new": true
+     "is_new": false
     },
     {
      "symbol": "PAYX",
@@ -2000,7 +2000,7 @@
      "be_locked": false,
      "hold_until": null,
      "thesis": "A confirmed climb: up 18% over six months and 0% over the year, trading 68% of the way up its 52-week range with moderate (29%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks.",
-     "is_new": true
+     "is_new": false
     },
     {
      "symbol": "META",
@@ -2017,7 +2017,7 @@
      "be_locked": false,
      "hold_until": null,
      "thesis": "A confirmed climb: up 33% over six months and 10% over the year, trading 71% of the way up its 52-week range with moderate (42%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks.",
-     "is_new": true
+     "is_new": false
     },
     {
      "symbol": "ELV",
@@ -2034,7 +2034,7 @@
      "be_locked": false,
      "hold_until": null,
      "thesis": "A confirmed climb: up 2% over six months and 13% over the year, trading 67% of the way up its 52-week range with moderate (33%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks.",
-     "is_new": true
+     "is_new": false
     }
    ],
    "recent_trades": [
