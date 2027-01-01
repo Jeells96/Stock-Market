@@ -9,11 +9,11 @@ A self-driving investment advisor that **runs itself**, **keeps score honestly**
 
 | Strategy | Return | vs S&P 500 | Trades | Win rate |
 |---|---|---|---|---|
-| ⚡ Day Trader | -6.04% | -4.28% | 11 | 9% |
-| 🚀 Fast Mover | +0.63% | +2.39% | 0 | — |
-| 📈 Steady Climber | -1.62% | +0.14% | 2 | 0% |
-| 🏛️ Nest Egg | -1.51% | +0.25% | 0 | — |
-| 🧭 S&P 500 (SPY) | -1.76% | — | — | — |
+| ⚡ Day Trader | -6.04% | -4.29% | 11 | 9% |
+| 🚀 Fast Mover | +0.63% | +2.38% | 0 | — |
+| 📈 Steady Climber | -1.62% | +0.14% | 7 | 0% |
+| 🏛️ Nest Egg | -1.51% | +0.24% | 0 | — |
+| 🧭 S&P 500 (SPY) | -1.75% | — | — | — |
 
 _Traded live by the Cloudflare worker at real quoted prices; archived here daily · [full report](REPORT.md) · [verify in commit history](../../commits/main/data)_
 <!-- ADVISOR:END -->

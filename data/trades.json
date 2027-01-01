@@ -183,6 +183,76 @@
    "raw_exit_price": 222.03,
    "pnl_pct": -1.19,
    "reason": "trend broke \u2014 its 6-month climb turned negative"
+  },
+  {
+   "id": "growth:WEC:2026-12-28:10:40>2027-01-01:09:30",
+   "symbol": "WEC",
+   "shares": 1,
+   "entry_date": "2026-12-28",
+   "entry_time": "10:40",
+   "entry_price": 118.4392,
+   "exit_date": "2027-01-01",
+   "exit_time": "09:30",
+   "exit_price": 115.972,
+   "raw_exit_price": 116.03,
+   "pnl_pct": -2.08,
+   "reason": "trend broke \u2014 its 6-month climb turned negative"
+  },
+  {
+   "id": "growth:DUK:2026-12-28:10:50>2027-01-01:09:30",
+   "symbol": "DUK",
+   "shares": 1,
+   "entry_date": "2026-12-28",
+   "entry_time": "10:50",
+   "entry_price": 129.9449,
+   "exit_date": "2027-01-01",
+   "exit_time": "09:30",
+   "exit_price": 127.0464,
+   "raw_exit_price": 127.11,
+   "pnl_pct": -2.23,
+   "reason": "trend broke \u2014 its 6-month climb turned negative"
+  },
+  {
+   "id": "growth:PSA:2026-12-28:11:00>2027-01-01:09:30",
+   "symbol": "PSA",
+   "shares": 1,
+   "entry_date": "2026-12-28",
+   "entry_time": "11:00",
+   "entry_price": 328.064,
+   "exit_date": "2027-01-01",
+   "exit_time": "09:30",
+   "exit_price": 316.4417,
+   "raw_exit_price": 316.6,
+   "pnl_pct": -3.54,
+   "reason": "trend broke \u2014 its 6-month climb turned negative"
+  },
+  {
+   "id": "growth:KDP:2026-12-28:11:20>2027-01-01:09:30",
+   "symbol": "KDP",
+   "shares": 1,
+   "entry_date": "2026-12-28",
+   "entry_time": "11:20",
+   "entry_price": 33.6768,
+   "exit_date": "2027-01-01",
+   "exit_time": "09:30",
+   "exit_price": 33.0135,
+   "raw_exit_price": 33.03,
+   "pnl_pct": -1.97,
+   "reason": "trend broke \u2014 its 6-month climb turned negative"
+  },
+  {
+   "id": "growth:ELV:2026-12-31:09:40>2027-01-01:09:30",
+   "symbol": "ELV",
+   "shares": 1,
+   "entry_date": "2026-12-31",
+   "entry_time": "09:40",
+   "entry_price": 392.6762,
+   "exit_date": "2027-01-01",
+   "exit_time": "09:30",
+   "exit_price": 390.9144,
+   "raw_exit_price": 391.11,
+   "pnl_pct": -0.45,
+   "reason": "trend broke \u2014 its 6-month climb turned negative"
   }
  ]
 }
