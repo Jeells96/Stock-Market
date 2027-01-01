@@ -55,7 +55,9 @@ def _get(url):
     last = None
     for attempt in range(2):
         try:
-            return adv.http_get_json(url, timeout=30)
+            r = adv.requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)   # Yahoo 429s the long browser string
+            r.raise_for_status()
+            return r.json()
         except Exception as e:  # noqa: BLE001
             last = e
             if "429" in str(e):
@@ -74,7 +76,7 @@ def fetch(sym, rng="10y", interval="1d"):
         return json.load(open(path))
     q = urllib.parse.urlencode({"range": rng, "interval": interval, "includePrePost": "false"})
     j = None
-    for host in adv.YAHOO_HOSTS:
+    for host in ["https://query2.finance.yahoo.com", "https://query1.finance.yahoo.com"]:
         j = _get(f"{host}/v8/finance/chart/{urllib.parse.quote(adv.yahoo_symbol(sym))}?{q}")
         if j:
             break
