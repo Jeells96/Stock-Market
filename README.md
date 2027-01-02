@@ -5,13 +5,13 @@ A self-driving investment advisor that **runs itself**, **keeps score honestly**
 [`index.html`](index.html).
 
 <!-- ADVISOR:START -->
-### 📊 Live track record — as of 2026-12-31 (since 2026-12-28)
+### 📊 Live track record — as of 2027-01-01 (since 2026-12-28)
 
 | Strategy | Return | vs S&P 500 | Trades | Win rate |
 |---|---|---|---|---|
 | ⚡ Day Trader | -6.04% | -4.29% | 11 | 9% |
 | 🚀 Fast Mover | +0.63% | +2.38% | 0 | — |
-| 📈 Steady Climber | -1.62% | +0.14% | 7 | 0% |
+| 📈 Steady Climber | -1.61% | +0.14% | 7 | 0% |
 | 🏛️ Nest Egg | -1.51% | +0.24% | 0 | — |
 | 🧭 S&P 500 (SPY) | -1.75% | — | — | — |
 

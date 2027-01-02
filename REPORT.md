@@ -1,4 +1,4 @@
-# Track record — 2026-12-31
+# Track record — 2027-01-01
 
 Live since **2026-12-28**. Every trade below was made by the Cloudflare worker at a real quoted price, net of modeled slippage.
 
@@ -6,7 +6,7 @@ Live since **2026-12-28**. Every trade below was made by the Cloudflare worker a
 |---|---|---|---|---|
 | ⚡ Day Trader | -6.04% | -4.29% | 11 | 9% |
 | 🚀 Fast Mover | +0.63% | +2.38% | 0 | — |
-| 📈 Steady Climber | -1.62% | +0.14% | 7 | 0% |
+| 📈 Steady Climber | -1.61% | +0.14% | 7 | 0% |
 | 🏛️ Nest Egg | -1.51% | +0.24% | 0 | — |
 | 🧭 S&P 500 (SPY) | -1.75% | — | — | — |
 
@@ -65,26 +65,26 @@ Holding 73 position(s).
 - **ADP** -0.75% since 2026-12-28
 - **MA** -3.00% since 2026-12-28
 - **REGN** -2.21% since 2026-12-28
-- **V** -2.97% since 2026-12-28
+- **V** -2.96% since 2026-12-28
 - **MCK** -0.37% since 2026-12-28
 - **DIS** -1.56% since 2026-12-28
 - **CME** +0.51% since 2026-12-28
 - **NDAQ** -0.48% since 2026-12-28
 - **CTAS** -1.67% since 2026-12-28
 - **ICE** -1.30% since 2026-12-28
-- **TMO** -0.94% since 2026-12-28
+- **TMO** -0.93% since 2026-12-28
 - **AMGN** -1.40% since 2026-12-28
 - **EW** -2.25% since 2026-12-28
 - **AJG** -2.07% since 2026-12-28
-- **ROP** -1.00% since 2026-12-28
-- **PG** -1.89% since 2026-12-28
-- **RSG** -0.23% since 2026-12-28
-- **WELL** -3.77% since 2026-12-28
+- **ROP** -0.99% since 2026-12-28
+- **PG** -1.87% since 2026-12-28
+- **RSG** -0.21% since 2026-12-28
+- **WELL** -3.76% since 2026-12-28
 - **ABBV** -1.16% since 2026-12-28
 - **DHR** -1.55% since 2026-12-28
 - **HCA** -1.63% since 2026-12-28
 - **YUM** -2.61% since 2026-12-28
-- **TRV** -0.98% since 2026-12-28
+- **TRV** -0.97% since 2026-12-28
 - **KO** -1.61% since 2026-12-28
 - **ABNB** -2.37% since 2026-12-28
 - **GILD** -0.82% since 2026-12-28
@@ -93,12 +93,12 @@ Holding 73 position(s).
 - **ECL** -2.71% since 2026-12-28
 - **ED** -2.31% since 2026-12-28
 - **DRI** -0.78% since 2026-12-28
-- **WM** -1.43% since 2026-12-28
+- **WM** -1.41% since 2026-12-28
 - **LLY** -1.70% since 2026-12-28
 - **ALL** -1.10% since 2026-12-28
 - **GD** -0.32% since 2026-12-28
 - **AAPL** -1.93% since 2026-12-28
-- **RTX** -1.72% since 2026-12-28
+- **RTX** -1.70% since 2026-12-28
 - **DG** -1.97% since 2026-12-28
 
 Recent sells:
