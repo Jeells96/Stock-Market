@@ -1,7 +1,7 @@
 {
  "version": 2,
  "engine": "cloudflare-worker",
- "generated_at_utc": "2027-01-02T02:42:01.239Z",
+ "generated_at_utc": "2027-01-02T07:01:37.289Z",
  "last_tick": "2027-01-01T21:05:00.057Z",
  "as_of_date": "2027-01-01",
  "inception_date": "2026-12-28",
@@ -718,7 +718,7 @@
      "be_locked": false,
      "hold_until": "2027-01-22",
      "thesis": "Up 10% over three months and 2% over six, sitting 56% of the way up its 52-week range \u2014 a steady climb rather than a one-week spike (-1.6% this week). Target +20%, stop \u22128% moving to breakeven at +10%, out after 15 trading days regardless.",
-     "is_new": true
+     "is_new": false
     }
    ],
    "recent_trades": [],
@@ -1983,7 +1983,7 @@
      "be_locked": false,
      "hold_until": null,
      "thesis": "A confirmed climb: up 15% over six months and 0% over the year, trading 67% of the way up its 52-week range with moderate (44%) volatility. Target +15%, stop \u221210%, and it steps aside if the trend breaks.",
-     "is_new": true
+     "is_new": false
     }
    ],
    "recent_trades": [
